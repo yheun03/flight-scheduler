@@ -43,9 +43,9 @@ test('8개 필수 왕복을 6대에 배정하면 오류 없이 80점 이상 클�
     assert.ok(result.score >= 80);
     assert.ok(result.cleared);
 });
-test('11월 22일 에어서울 전체 20개 왕복은 출처와 연결이 유효하고 배정 가능하다', () => {
-    assert.equal(airSeoulFull.rotations.length, 20);
-    assert.equal(airSeoulFull.flights.length, 40);
+test('에어서울 주간 122개 왕복은 출처와 연결이 유효하고 배정 가능하다', () => {
+    assert.equal(airSeoulFull.rotations.length, 122);
+    assert.equal(airSeoulFull.flights.length, 244);
     assert.ok(airSeoulFull.flights.every((flight) => sources.some((source) => source.id === flight.sourceId)));
     assert.deepEqual(validate(airSeoulFull, solveSchedule(airSeoulFull)), []);
 });
@@ -91,8 +91,7 @@ test('현지 최소 준비 시간과 잘못된 왕복 연결도 검출한다', (
 test('필수 정비는 운항과 겹치면 오류이고 배정으로 제거되지 않는다', () => {
     const d = copy(tutorial);
     const b = getBlocks(d)[0];
-    d.maintenance[0].start = b.start + HOUR;
-    d.maintenance[0].end = b.start + 2 * HOUR;
+    d.maintenance = [{ id: 'test-maintenance', aircraftId: 'AS01', start: b.start + HOUR, end: b.start + 2 * HOUR }];
     assert.ok(codes(d, [assignment(d, 0, 'AS01')]).includes('maintenance'));
     assert.equal(evaluate(d, []).mandatoryMaintenance, evaluate(d, solution()).mandatoryMaintenance);
 });
