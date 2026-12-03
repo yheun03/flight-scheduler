@@ -1,6 +1,7 @@
 // Framework 참고: script setup, BEM modifier, 의미 기반 색상과 얕은 SCSS 구조.
 $primary: #2354d8;
 $primary-dark: #0040cc;
+$brand-accent: #f12810;
 $accent-surface: #edf2ff;
 $radius-card: 15px;
 $radius-control: 0;
@@ -264,12 +265,23 @@ h2 {
     padding: 23px 12px;
 }
 .sidebar__brand {
+    position: relative;
     display: grid;
     place-items: center;
     color: $muted;
     width: 43px;
     height: 43px;
     margin-bottom: 13px;
+    &::after {
+        content: '';
+        position: absolute;
+        right: 3px;
+        bottom: 5px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: $brand-accent;
+    }
     svg {
         width: 31px;
         height: 31px;
@@ -346,6 +358,15 @@ h2 {
     letter-spacing: 0.055em;
     font-weight: 800;
     color: $ink;
+    &::after {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-left: 3px;
+        border-radius: 50%;
+        background: $brand-accent;
+    }
     span {
         font-weight: 400;
         color: $muted;
