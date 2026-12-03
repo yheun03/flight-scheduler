@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /flight-scheduler/
+Sitemap: https://yheun03.github.io/flight-scheduler/sitemap.xml
