@@ -1,22 +1,28 @@
 # Flight Scheduler
 
-주간 시간표를 기체에 배정하고 공항 연결, 준비 시간과 운영 점수를 확인하는 항공사 운영 퍼즐입니다. Vue 3, Vite, JavaScript와 SCSS로 구현하며 별도 서버나 API 키가 필요하지 않습니다.
+주간 시간표를 기체에 배정하고 공항 연결, 준비 시간과 운영 점수를 확인하는 항공사 운영 퍼즐입니다. Nuxt 4, Vue 3, TypeScript와 SCSS로 구현하며 별도 서버나 API 키가 필요하지 않습니다.
 
 [서비스](https://yheun03.github.io/flight-scheduler/) | [GitHub](https://github.com/yheun03/flight-scheduler)
 
 ## 실행과 검증
 
-Node.js 20.19 이상 또는 22.12 이상을 사용합니다. 이번 검증 환경은 Node.js 24.19입니다.
+Node.js 26.15.0을 사용합니다. `.nvmrc`에 검증한 버전을 고정했으며 `.npmrc`와 `engines.node`에서 Node.js 26 미만의 설치를 차단합니다. 레포지터리 루트가 Nuxt 앱 루트이며 별도의 `client/` 폴더는 없습니다.
+
+nvm을 사용한다면 먼저 `nvm install`과 `nvm use`를 실행하세요. 시스템 전역 Node 버전은 이 프로젝트에서 변경하지 않습니다.
 
 ```sh
 npm ci
 npm run dev
-npm test
+npm run check
+npx playwright install chromium
+E2E_PREVIEW=1 npm run test:e2e
 npm run build
 npm run preview
 ```
 
-개발 서버 기본 주소는 `http://127.0.0.1:5173/`입니다. 포트가 사용 중이면 Vite가 표시하는 주소를 확인하세요. `npm test`는 Node 내장 테스트 러너로 운영 규칙과 저장 형식을 검사합니다.
+개발 서버 기본 주소는 `http://127.0.0.1:3000/`입니다. 포트가 사용 중이면 Nuxt가 표시하는 주소를 확인하세요. `npm run check`는 타입 검사, ESLint, Vitest와 SSR 운영 빌드를 실행합니다. `npm test`는 운영 규칙, 저장 형식, 주간 시나리오와 페리를 검사합니다. 브라우저 검사는 초기 화면, 배정과 저장, PNG, 탐색, 테마, 한 줄 헤더와 두 항공사만 표시되는 것을 확인합니다.
+
+`E2E_PREVIEW=1`은 직전 운영 빌드를 사용합니다. 이 변수가 없으면 Playwright가 개발 서버를 시작합니다. 저장소 접근을 차단하는 테스트는 Nuxt 개발 도구의 저장소 접근과 분리하기 위해 운영 빌드에서 실행하세요.
 
 ## 화면과 사용 방법
 
@@ -29,7 +35,7 @@ npm run preview
 - 운영 결과: 점수 항목과 게임용 비용, 계산 근거를 확인합니다. 화면의 결과 카드와 같은 내용을 PNG로 저장하며 파일 공유가 지원되면 이미지 공유 버튼을 제공합니다.
 - 출처와 가이드: 수록한 자료의 출처, 확인일과 한계, 게임 사용 방법을 확인합니다.
 
-에어서울, 에어프레미아, 파라타항공, 에어부산, 진에어, 아시아나항공, 대한항공의 주간 시나리오와 가상 주간 연습이 있습니다. 주간 시나리오는 현지 출발일 기준 편도편을 개별 배정하며 가상 연습은 왕복 블록을 사용합니다. 시각이 확인되지 않은 편은 확인 대기 목록에 남기고 배정 대상에서 제외합니다.
+에어프레미아와 파라타항공의 주간 시나리오를 제공합니다. 현지 출발일 기준 편도편을 개별 배정합니다. 시각이 확인되지 않은 편은 확인 대기 목록에 남기고 배정 대상에서 제외합니다.
 
 기본 시나리오는 에어프레미아입니다. 초기 예시 배정에는 의도적인 충돌이 있습니다. 원래 예정 시각을 옮기지 않고 기체 배정을 바꾸어 해결합니다. 타임라인은 작은 화면에서도 축척을 유지하며 가로와 세로로 스크롤할 수 있습니다. 모바일에서는 운항 카드의 기체 선택을 사용할 수 있습니다. 데스크톱 검색 패널은 타임라인 드래그를 위해 비모달로 열리고 모바일에서는 모달 바텀 시트로 열립니다.
 
@@ -49,7 +55,7 @@ npm run preview
 
 기준 주간은 2026년 11월 16~22일이며 최신 데이터 확인일은 수록 출처 기준 2026년 11월 23일입니다. 날짜별 편명과 시간은 저장소의 CSV와 스냅샷에서 읽으며 실시간 갱신하지 않습니다. 실제 기체 등록기호를 사용하는 시나리오가 있지만 배정 결과는 게임용 계획이며 실제 배정 이력이 아닙니다.
 
-출처는 `src/data/schedules.js`의 `sources`와 화면의 출처 대화상자에 있습니다. 항공사와 공항 자료 및 보조 운항 자료의 확인 범위가 다릅니다. 자료가 없거나 빈 날짜가 있다고 미운항을 의미하지 않습니다. 왕복 연결도 퍼즐용 그룹이며 같은 기체의 실제 왕복 운항으로 해석하지 않습니다. 여행 예약과 실제 운항 의사결정에 사용하지 마세요.
+출처는 `app/data/schedules.ts`의 `sources`와 화면의 출처 대화상자에 있습니다. 항공사와 공항 자료 및 보조 운항 자료의 확인 범위가 다릅니다. 자료가 없거나 빈 날짜가 있다고 미운항을 의미하지 않습니다. 왕복 연결도 퍼즐용 그룹이며 같은 기체의 실제 왕복 운항으로 해석하지 않습니다. 여행 예약과 실제 운항 의사결정에 사용하지 마세요.
 
 시간 비교는 오프셋이 포함된 ISO 시각을 UTC epoch로 변환해 수행합니다. 타임라인과 상세 KST 표시는 Asia/Seoul을 사용하며 카드의 출발은 현지 시각입니다. 날짜 넘김과 주간 양쪽 경계를 원본 시각으로 검사합니다. 임의의 공항과 DST 날짜를 입력받는 범용 시간대 변환기는 아닙니다.
 
@@ -72,9 +78,11 @@ npm run preview
 
 ## 디자인과 접근성
 
-[참고 사이트](https://yheun03.github.io/)의 실제 CSS와 화면을 확인해 파란색 `#2354d8`, 배경 `#f5f5f5`, 본문 `#222a35`, 보조 글자 `#566273`와 선 `#d1d6db`를 적용했습니다. Arial, Pretendard, sans-serif 순서를 한글과 영어에 공통 적용하고 Pretendard Variable을 자체 제공하여 미로딩 글꼴에 의존하지 않습니다. 라이선스는 `src/assets/fonts/OFL.txt`에 있습니다.
+루트 `CLAUDE.md`의 공통 디자인 명세를 적용합니다. 프라이머리 `#2354d8`, 본문 `#191919`, 배경 `#f5f5f5`, 차콜 primary 버튼과 18px 카드가 기준입니다. Pretendard Variable을 자체 제공하고 기본 영문 문자 서브셋을 먼저 요청합니다. 라이선스는 `app/assets/fonts/OFL.txt`에 있습니다.
 
-기존 AppIcon, FlightBlock, 공통 button 스타일과 SCSS 변수, flex-center mixin, BEM 패턴을 유지합니다. 본문 16px, 보조 정보 14px 이상과 44px 조작 영역을 기준으로 합니다. 중복 항공사 카드, 장식용 아이브로우와 번호 안내를 제거했습니다.
+`AppLogo`는 Pretendard 700에서 만든 SVG 경로와 고정 `#ff4500` 점을 헤더와 푸터에서 재사용합니다. SVG 파비콘, 16/32/48px ICO와 180px Apple Touch 아이콘을 제공합니다. 기존 `AppIcon`, `AppFlightBlock`, `.button`, BEM 패턴과 화면 동작은 이어서 사용합니다. 토큰, 테마와 mixin, 화면 스타일은 `app/assets/styles/`에 구분합니다.
+
+테마는 시스템 설정, 라이트와 다크를 지원합니다. 명시적 선택은 `ui:theme`에 저장하고 첫 화면을 그리기 전에 실제 테마를 설정합니다. 저장소를 사용할 수 없으면 시스템 설정으로 돌아갑니다. 기본 앱은 SSR이며 브라우저 저장, DOM 이미지 생성과 Web Worker는 클라이언트 시점에 실행합니다.
 
 입력 라벨은 포커스로 이동하지 않습니다. 선택 목록은 네이티브 select의 키보드와 운영체제 팝업을 사용합니다. 모달 내부의 선택 목록도 해당 모달의 입력으로 유지합니다. 긴 선택 위치는 폼에 줄바꿈 가능한 전체 텍스트를 함께 표시합니다. 모달은 native dialog로 배경 조작을 제한하며 Esc로 닫고 실행한 요소로 포커스를 돌립니다. 검색 패널의 기체 선택 후에도 실행 버튼으로 복귀합니다.
 
@@ -82,34 +90,47 @@ npm run preview
 
 ## 검색 메타데이터
 
-`index.html`에 한국어 title, description, canonical, 한국어와 x-default hreflang, Open Graph와 WebApplication JSON-LD가 있습니다. 실제 영어 페이지가 없어 영어 hreflang과 언어 선택 기능은 추가하지 않았습니다. FAQ는 없습니다.
+`nuxt.config.ts`와 `app/app.vue`의 Nuxt head 설정에 한국어 title, description, canonical, 한국어와 x-default hreflang, Open Graph와 WebApplication JSON-LD가 있습니다. 실제 영어 페이지가 없어 영어 hreflang과 언어 선택 기능은 추가하지 않았습니다. FAQ는 없습니다.
 
 `public/sitemap.xml`은 실제 단일 앱 URL만 수록합니다. 시나리오 쿼리는 별도 검색 페이지로 나열하지 않습니다. `public/robots.txt`도 제공합니다. GitHub Pages 프로젝트 경로의 robots 파일만으로 호스트 루트의 크롤링 정책을 설정할 수는 없으므로 루트 사이트 운영 시 `/robots.txt`에 sitemap을 함께 등록해야 합니다. 기존 llms.txt는 없어 새 파일을 추가하지 않았습니다. 검색 노출이나 AI 인용을 보장하지 않습니다.
 
 ## 배포
 
+Node 서버용 빌드는 `npm run build`, 실행은 `node .output/server/index.mjs`입니다. 기존 GitHub Pages 배포는 다음 정적 생성 명령을 사용합니다.
+
 ```sh
-npm run build -- --base=/flight-scheduler/
-npm run preview -- --base=/flight-scheduler/
-# 배포할 때만 실행
+NUXT_APP_BASE_URL=/flight-scheduler/ npm run generate
+# 실제 배포를 요청한 경우에만 실행
 npm run deploy
 ```
 
-첫 명령은 배포 경로 기준 빌드만 수행합니다. 다음 미리보기 명령은 같은 base를 사용하며 표시된 /flight-scheduler/ 경로로 접속합니다. `npm run deploy`는 predeploy로 같은 빌드를 수행한 다음 gh-pages 패키지로 dist를 원격 gh-pages 브랜치에 push합니다. 배포하려는 경우에만 실행하세요. Git 인증과 저장소 쓰기 권한이 필요합니다.
+`npm run preview`는 `npm run build`의 Node 서버 결과를 확인하는 명령입니다. `generate` 결과는 정적 서버에서 `/flight-scheduler/` 경로로 확인합니다.
+
+정적 파일은 `.output/public/`에 생성됩니다. `npm run deploy`의 predeploy는 같은 base로 정적 생성한 다음 `.output/public/`을 gh-pages 브랜치에 push합니다. Git 인증과 저장소 쓰기 권한이 필요합니다.
 
 GitHub Pages 설정은 Deploy from a branch, gh-pages 브랜치의 `/ (root)`를 사용합니다. 루트가 다른 곳으로 바뀌면 빌드 base와 canonical, hreflang, Open Graph URL, 구조화 데이터, sitemap, robots와 package homepage를 함께 수정해야 합니다.
 
-이번 개선 작업에서는 코드 push와 배포를 수행하지 않았습니다. GitHub 저장소 소개, 서비스 주소와 주제 태그만 요청에 따라 갱신했습니다.
+변경 사항은 로컬 커밋으로 기록하며 원격 push와 배포는 수행하지 않습니다.
 
 ## 코드 구조
 
-- `src/App.vue`: 화면, 배정과 이력, 저장, 검색과 모달, 결과 이미지 생성.
-- `src/components/FlightBlock.vue`: 타임라인과 보관함 공통 운항 버튼.
-- `src/components/AppIcon.vue`: 공통 SVG 아이콘.
-- `src/assets/styles.scss`: 디자인 토큰, 공통 스타일, 반응형과 접근성 스타일.
-- `src/data/`: 항공사 스냅샷 CSV, 공항 자료와 시나리오 구성.
-- `src/game.js`: UTC 기준 검증, 배정안 계산, 점수, 비용과 저장 형식.
-- `src/answer.worker.js`: 비교 배정안 계산 작업.
-- `tests/game.test.js`: 운영 규칙과 저장 회귀 테스트 20개.
+- `app/app.vue`: Nuxt 루트와 공통 검색 메타데이터.
+- `app/pages/index.vue`: 화면, 배정과 이력, 저장, 검색과 모달, 결과 이미지 생성.
+- `app/composables/feature/useScenarios.ts`: 기존 스냅샷으로 시나리오 구성과 배포 경로에 맞는 자산 주소 제공.
+- `app/components/common/`: AppIcon, AppLogo와 AppThemeSelect.
+- `app/components/pages/index/AppFlightBlock.vue`: 타임라인과 보관함의 운항 버튼.
+- `app/assets/styles/`: 공통 토큰, 테마, mixin과 화면 SCSS.
+- `app/types/scheduler.ts`: 운항편, 배정, 시나리오와 저장 데이터 타입.
+- `app/data/`: 기존 항공사 CSV와 공항 스냅샷, 시나리오 구성.
+- `app/utils/game.ts`: UTC 기준 검증, 배정안 계산, 점수, 비용과 저장 형식.
+- `app/utils/answer.worker.ts`: 비교 배정안 계산 작업.
+- `tests/unit/`: 운영 규칙, 저장, 시나리오와 페리 회귀 테스트.
+- `tests/e2e/`: SSR 진입, 주요 동작과 반응형, 테마 브라우저 검사.
 
 검증 결과와 실제 브라우저 확인 범위는 [검증 기록](docs/qa/verification.md)에 있습니다.
+
+## 의존성 보안과 설치 패치
+
+Nuxt 4.7.1을 유지합니다. `archiver`의 `readdir-glob`을 4.0.0으로, `@mapbox/node-pre-gyp`의 `tar`를 8.1.7로 제한해 취약한 하위 버전을 제거했습니다. 전체 `npm audit` 결과는 0건입니다.
+
+`tar` 8은 기존 Node 스트림과 콜백 API를 변경했으므로 단순 override만으로는 설치 도구가 동작하지 않습니다. `patches/@mapbox+node-pre-gyp+2.0.3.patch`가 압축 생성과 해제를 새 Promise API에 맞추며, `postinstall`에서 `patch-package --error-on-fail`로 적용합니다. 패치 실패 시 설치를 중단합니다. `npm ci` 후 단위 테스트에서 압축 생성, 로컬과 HTTP 설치, 손상된 압축 오류 및 재귀 파일 탐색을 확인합니다. 상위 패키지가 호환 수정을 포함하면 override와 패치를 함께 제거할 수 있습니다.

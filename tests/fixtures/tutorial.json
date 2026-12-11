@@ -1,0 +1,476 @@
+{
+    "id": "fixture-tutorial",
+    "name": "부분 시간표 튜토리얼",
+    "kind": "partial",
+    "weekStart": 1794754800000,
+    "weekEnd": 1795359600000,
+    "flights": [
+        {
+            "id": "fixture-tutorial-1-out",
+            "number": "FS301",
+            "from": "ICN",
+            "to": "KIX",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "07:15",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "09:05",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-20T07:15:00+09:00",
+            "scheduledArrival": "2026-11-20T09:05:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-1-back",
+            "number": "FS302",
+            "from": "KIX",
+            "to": "ICN",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "10:00",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "11:55",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T10:00:00+09:00",
+            "scheduledArrival": "2026-11-20T11:55:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-2-out",
+            "number": "FS433",
+            "from": "ICN",
+            "to": "FUK",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "08:10",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "09:30",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-20T08:10:00+09:00",
+            "scheduledArrival": "2026-11-20T09:30:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-2-back",
+            "number": "FS434",
+            "from": "FUK",
+            "to": "ICN",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "10:30",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "12:05",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T10:30:00+09:00",
+            "scheduledArrival": "2026-11-20T12:05:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-3-out",
+            "number": "FS247",
+            "from": "ICN",
+            "to": "NRT",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "08:10",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "10:25",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-20T08:10:00+09:00",
+            "scheduledArrival": "2026-11-20T10:25:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-3-back",
+            "number": "FS248",
+            "from": "NRT",
+            "to": "ICN",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "11:25",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "14:05",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T11:25:00+09:00",
+            "scheduledArrival": "2026-11-20T14:05:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-4-out",
+            "number": "FS297",
+            "from": "ICN",
+            "to": "TAK",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "08:45",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "10:30",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-20T08:45:00+09:00",
+            "scheduledArrival": "2026-11-20T10:30:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-4-back",
+            "number": "FS298",
+            "from": "TAK",
+            "to": "ICN",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "11:40",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "13:20",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T11:40:00+09:00",
+            "scheduledArrival": "2026-11-20T13:20:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-5-out",
+            "number": "FS6347",
+            "from": "GMP",
+            "to": "CJU",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "06:00",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "07:15",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T06:00:00+09:00",
+            "scheduledArrival": "2026-11-20T07:15:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-5-back",
+            "number": "FS6306",
+            "from": "CJU",
+            "to": "GMP",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "08:05",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "09:20",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T08:05:00+09:00",
+            "scheduledArrival": "2026-11-20T09:20:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-6-out",
+            "number": "FS6407",
+            "from": "GMP",
+            "to": "CJU",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "09:55",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "11:15",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T09:55:00+09:00",
+            "scheduledArrival": "2026-11-20T11:15:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-6-back",
+            "number": "FS6408",
+            "from": "CJU",
+            "to": "GMP",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "11:45",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "13:00",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T11:45:00+09:00",
+            "scheduledArrival": "2026-11-20T13:00:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-7-out",
+            "number": "FS471",
+            "from": "ICN",
+            "to": "YGJ",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "13:20",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "14:50",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-20T13:20:00+09:00",
+            "scheduledArrival": "2026-11-20T14:50:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-7-back",
+            "number": "FS472",
+            "from": "YGJ",
+            "to": "ICN",
+            "departureDate": "2026-11-20",
+            "weekday": "금",
+            "departureLocal": "15:50",
+            "arrivalDate": "2026-11-20",
+            "arrivalLocal": "17:40",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-20T15:50:00+09:00",
+            "scheduledArrival": "2026-11-20T17:40:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-8-out",
+            "number": "FS301",
+            "from": "ICN",
+            "to": "KIX",
+            "departureDate": "2026-11-21",
+            "weekday": "토",
+            "departureLocal": "07:15",
+            "arrivalDate": "2026-11-21",
+            "arrivalLocal": "09:05",
+            "departureTimeZone": "Asia/Seoul",
+            "arrivalTimeZone": "Asia/Tokyo",
+            "scheduledDeparture": "2026-11-21T07:15:00+09:00",
+            "scheduledArrival": "2026-11-21T09:05:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        },
+        {
+            "id": "fixture-tutorial-8-back",
+            "number": "FS302",
+            "from": "KIX",
+            "to": "ICN",
+            "departureDate": "2026-11-21",
+            "weekday": "토",
+            "departureLocal": "10:00",
+            "arrivalDate": "2026-11-21",
+            "arrivalLocal": "11:55",
+            "departureTimeZone": "Asia/Tokyo",
+            "arrivalTimeZone": "Asia/Seoul",
+            "scheduledDeparture": "2026-11-21T10:00:00+09:00",
+            "scheduledArrival": "2026-11-21T11:55:00+09:00",
+            "timeType": "scheduled",
+            "sourceId": "fixture"
+        }
+    ],
+    "rotations": [
+        {
+            "id": "fixture-tutorial-1",
+            "outboundId": "fixture-tutorial-1-out",
+            "inboundId": "fixture-tutorial-1-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-2",
+            "outboundId": "fixture-tutorial-2-out",
+            "inboundId": "fixture-tutorial-2-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-3",
+            "outboundId": "fixture-tutorial-3-out",
+            "inboundId": "fixture-tutorial-3-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-4",
+            "outboundId": "fixture-tutorial-4-out",
+            "inboundId": "fixture-tutorial-4-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-5",
+            "outboundId": "fixture-tutorial-5-out",
+            "inboundId": "fixture-tutorial-5-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-6",
+            "outboundId": "fixture-tutorial-6-out",
+            "inboundId": "fixture-tutorial-6-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-7",
+            "outboundId": "fixture-tutorial-7-out",
+            "inboundId": "fixture-tutorial-7-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        },
+        {
+            "id": "fixture-tutorial-8",
+            "outboundId": "fixture-tutorial-8-out",
+            "inboundId": "fixture-tutorial-8-back",
+            "turnaroundMinutes": 45,
+            "required": true,
+            "pairingStatus": "공항, 날짜, UTC 순서로 명시적 연결. 실제 기체 연속 운항을 의미하지 않음."
+        }
+    ],
+    "aircraft": [
+        {
+            "id": "AS01",
+            "startAirport": "ICN",
+            "initialHours": 6,
+            "initialCycles": 4
+        },
+        {
+            "id": "AS02",
+            "startAirport": "ICN",
+            "initialHours": 8,
+            "initialCycles": 6
+        },
+        {
+            "id": "AS03",
+            "startAirport": "ICN",
+            "initialHours": 5,
+            "initialCycles": 4
+        },
+        {
+            "id": "AS04",
+            "startAirport": "ICN",
+            "initialHours": 7,
+            "initialCycles": 6
+        },
+        {
+            "id": "AS05",
+            "startAirport": "GMP",
+            "initialHours": 3,
+            "initialCycles": 2
+        },
+        {
+            "id": "AS06",
+            "startAirport": "GMP",
+            "initialHours": 4,
+            "initialCycles": 4
+        }
+    ],
+    "rules": {
+        "turnaroundMinutes": 45,
+        "destinationMinimumMinutes": 30,
+        "reserveMinutes": 30,
+        "maxHours": 62,
+        "maxCycles": 30,
+        "fuelPerHour": 420,
+        "reservePerHour": 110,
+        "reservePerCycle": 70,
+        "activationCost": 120,
+        "maintenanceCost": 180
+    },
+    "maintenance": [],
+    "airlineName": "테스트항공",
+    "airlineCode": "FS",
+    "difficulty": "하 난이도",
+    "description": "",
+    "boundaries": [
+        {
+            "aircraftId": "AS01",
+            "previous": {
+                "airport": "ICN",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "ICN",
+                "departure": 1795402800000
+            }
+        },
+        {
+            "aircraftId": "AS02",
+            "previous": {
+                "airport": "ICN",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "ICN",
+                "departure": 1795402800000
+            }
+        },
+        {
+            "aircraftId": "AS03",
+            "previous": {
+                "airport": "ICN",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "ICN",
+                "departure": 1795402800000
+            }
+        },
+        {
+            "aircraftId": "AS04",
+            "previous": {
+                "airport": "ICN",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "ICN",
+                "departure": 1795402800000
+            }
+        },
+        {
+            "aircraftId": "AS05",
+            "previous": {
+                "airport": "GMP",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "GMP",
+                "departure": 1795402800000
+            }
+        },
+        {
+            "aircraftId": "AS06",
+            "previous": {
+                "airport": "GMP",
+                "arrival": 1794751200000,
+                "ready": 1794754800000
+            },
+            "next": {
+                "airport": "GMP",
+                "departure": 1795402800000
+            }
+        }
+    ]
+}

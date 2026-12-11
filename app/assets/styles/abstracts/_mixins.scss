@@ -1,0 +1,35 @@
+@mixin flex-center {
+    display: flex;
+    align-items: center;
+}
+
+@mixin font($preset) {
+    @if $preset == body-1 {
+        font-family: var(--font-body);
+        font-size: var(--font-size-body-1);
+        font-weight: var(--font-weight-regular);
+        line-height: var(--line-height-body);
+        letter-spacing: 0;
+    } @else if $preset == label {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-label);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-ui);
+        letter-spacing: var(--tracking-label);
+    } @else {
+        font-family: var(--font-display);
+        font-size: var(--font-size-#{$preset});
+        @if $preset == display-6 {
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-title);
+        } @else {
+            font-weight: var(--font-weight-black);
+            line-height: var(--line-height-heading);
+        }
+        @if $preset == display-4 {
+            letter-spacing: var(--tracking-tight);
+        } @else {
+            letter-spacing: var(--tracking-heading);
+        }
+    }
+}

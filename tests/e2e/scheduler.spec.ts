@@ -1,0 +1,114 @@
+import { test, expect } from '@playwright/test';
+
+test('SSR returns the main content and hydration preserves assignment, save and undo', async ({ page, request }) => {
+    const response = await request.get('/');
+    expect(response.ok()).toBeTruthy();
+    expect(await response.text()).toContain('로테이션 시뮬레이터');
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'warning' && /hydration/i.test(message.text())) errors.push(message.text()); });
+    await page.goto('/');
+    await expect(page.getByLabel('시간표 데이터셋').locator('option')).toHaveCount(2);
+    const selected = page.getByLabel('선택한 운항편 배정 기체');
+    await expect(selected).toHaveValue('HL8701');
+    await selected.selectOption('HL8702');
+    await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('flight-scheduler-save')!);
+        return saved.assignments.some((a: { aircraftId: string }) => a.aircraftId === 'HL8702');
+    })).toBeTruthy();
+    await page.reload();
+    await expect(selected).toHaveValue('HL8702');
+    await selected.selectOption('HL8703');
+    await selected.blur();
+    await page.keyboard.press('Meta+z');
+    await expect(selected).toHaveValue('HL8702');
+    await page.getByRole('button', { name: '운영 결과', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: '운영 결과' })).toBeVisible();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PNG 저장', exact: true }).click();
+    expect((await download).suggestedFilename()).toBe('flight-scheduler-result.png');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: '운영 결과', exact: true })).toBeFocused();
+    expect(errors).toEqual([]);
+});
+
+test('scenario, search, catalog and worker remain usable', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('시간표 데이터셋').selectOption({ label: '파라타항공 주간 운항' });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('파라타항공');
+    await page.getByText('더 보기', { exact: true }).click();
+    await page.getByRole('button', { name: '정답 보기' }).click();
+    await expect(page.getByRole('status')).toContainText('비교한 배정안', { timeout: 30000 });
+    await page.getByRole('button', { name: '항공사별 운항 편명', exact: true }).click();
+    await expect(page.getByRole('heading', { name: '항공사별 주간 운항 노선' })).toBeVisible();
+    await expect(page.getByRole('group', { name: '항공사 선택' }).getByRole('button')).toHaveCount(2);
+    await expect(page.getByRole('group', { name: '항공사 선택' })).not.toContainText(/에어서울|에어부산|진에어|아시아나|대한항공/);
+    await expect.poll(() => page.locator('.flight-catalog__logo img').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await page.getByRole('button', { name: '운항 스케줄', exact: true }).click();
+    await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
+    await page.getByLabel('운항 카드 검색').fill('no-such-flight');
+    await expect(page.locator('.rotation-picker__list > button')).toHaveCount(0);
+});
+
+for (const width of [360, 640, 768, 900, 901, 1023, 1024, 1280, 1920]) {
+    for (const theme of ['light', 'dark']) {
+        test(`layout and theme ${width}px ${theme}`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 960 });
+            await page.goto('/');
+            await page.getByLabel('화면 테마').selectOption(theme);
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            const sizes = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
+            expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
+            const header = page.locator('.topbar');
+            const logo = await header.locator('.app-logo').boundingBox();
+            const themeControl = await header.getByLabel('화면 테마').boundingBox();
+            const help = await header.getByRole('button', { name: '플레이 가이드', exact: true }).boundingBox();
+            for (const box of [themeControl, help]) {
+                expect(box!.y).toBeLessThan(logo!.y + logo!.height);
+                expect(box!.y + box!.height).toBeGreaterThan(logo!.y);
+            }
+            await page.screenshot({ path: `test-results/layout-${width}-${theme}.png`, animations: 'disabled' });
+            await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
+            const dialog = page.locator('dialog:modal');
+            await expect(dialog).toBeVisible();
+            const rect = await dialog.boundingBox();
+            expect(rect!.x).toBeGreaterThanOrEqual(0);
+            expect(rect!.x + rect!.width).toBeLessThanOrEqual(width + 1);
+            await page.screenshot({ path: `test-results/dialog-${width}-${theme}.png`, animations: 'disabled' });
+            await page.keyboard.press('Escape');
+            await page.reload();
+            await expect(page.getByLabel('화면 테마')).toHaveValue(theme);
+        });
+    }
+}
+
+
+test('system theme tracks the OS and explicit choice survives changes and reload', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expect(page.getByLabel('화면 테마')).toBeEnabled();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.getByLabel('화면 테마').selectOption('dark');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.getByLabel('화면 테마')).toHaveValue('dark');
+});
+
+test('blocked storage falls back to system theme and reports save failure', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expect(page.getByLabel('화면 테마')).toBeEnabled();
+    await page.getByLabel('화면 테마').selectOption('light');
+    await expect(page.getByLabel('화면 테마')).toHaveValue('system');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('저장할 수 없습니다');
+});

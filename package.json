@@ -4,22 +4,35 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite --host 127.0.0.1",
-        "build": "vite build",
-        "preview": "vite preview --host 127.0.0.1",
-        "test": "node --test tests/*.test.js",
-        "predeploy": "npm run build -- --base=/flight-scheduler/",
-        "deploy": "gh-pages -d dist --branch gh-pages --nojekyll --repo https://github.com/yheun03/flight-scheduler.git"
+        "dev": "nuxt dev --host 127.0.0.1",
+        "build": "nuxt build",
+        "generate": "nuxt generate",
+        "preview": "nuxt preview --host 127.0.0.1",
+        "typecheck": "nuxt typecheck",
+        "postinstall": "patch-package --error-on-fail && nuxt prepare",
+        "lint": "eslint .",
+        "test": "vitest run",
+        "test:e2e": "playwright test",
+        "check": "npm run typecheck && npm run lint && npm test && npm run build",
+        "predeploy": "NUXT_APP_BASE_URL=/flight-scheduler/ npm run generate",
+        "deploy": "gh-pages -d .output/public --branch gh-pages --nojekyll --repo https://github.com/yheun03/flight-scheduler.git"
     },
     "dependencies": {
         "html-to-image": "^1.11.13",
+        "nuxt": "~4.7.1",
         "vue": "^3.5.24"
     },
     "devDependencies": {
-        "@vitejs/plugin-vue": "^6.0.2",
+        "@nuxt/eslint": "^1.17.0",
+        "@playwright/test": "^1.66.0",
+        "@types/node": "^26.6.12",
+        "eslint": "^10.16.0",
         "gh-pages": "^6.3.0",
-        "sass": "^1.94.0",
-        "vite": "^7.2.2"
+        "patch-package": "^8.0.1",
+        "sass": "^1.108.2",
+        "typescript": "^6.0.3",
+        "vitest": "^5.1.2",
+        "vue-tsc": "^3.4.1"
     },
     "description": "2026년 11월 시간표 스냅샷으로 기체 배정, 페리 연결과 운영 점수를 연습하는 Vue 3 항공사 운영 퍼즐",
     "homepage": "https://yheun03.github.io/flight-scheduler/",
@@ -30,12 +43,24 @@
     "keywords": [
         "flight-scheduler",
         "vue3",
-        "vite",
         "scss",
         "airline",
         "scheduling",
         "simulation",
         "puzzle",
-        "accessibility"
-    ]
+        "accessibility",
+        "nuxt4",
+        "typescript"
+    ],
+    "engines": {
+        "node": ">=26.0.0"
+    },
+    "overrides": {
+        "archiver": {
+            "readdir-glob": "4.0.0"
+        },
+        "@mapbox/node-pre-gyp": {
+            "tar": "8.1.7"
+        }
+    }
 }
