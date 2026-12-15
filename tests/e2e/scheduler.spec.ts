@@ -113,6 +113,34 @@ test('blocked storage falls back to system theme and reports save failure', asyn
     await expect(page.getByRole('alert')).toContainText('저장할 수 없습니다');
 });
 
+for (const [airline, count] of [['에어프레미아', 114], ['파라타항공', 140]] as const) {
+    test(`${airline} applies its saved answer immediately and supports undo`, async ({ page }) => {
+        const workers: string[] = [];
+        page.on('worker', worker => workers.push(worker.url()));
+        await page.goto('/');
+        await page.getByLabel('시간표 데이터셋').selectOption({ label: `${airline} 주간 운항` });
+        await expect(page.getByRole('heading', { level: 1 })).toContainText(airline);
+        await page.getByText('더 보기', { exact: true }).click();
+        await page.getByRole('button', { name: '정답 보기', exact: true }).click();
+        await expect(page.getByRole('status')).toContainText(`${count}편 배정 / 연결 검토 0건`, { timeout: 1000 });
+        expect(workers).toEqual([]);
+        await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
+        const answer = await page.evaluate(() => JSON.parse(localStorage.getItem('flight-scheduler-save')!));
+        expect(answer.assignments).toHaveLength(count);
+        expect(answer.datasetId).toContain('20261214');
+        expect(answer.repeat).toBe(false);
+        await page.keyboard.press('Meta+z');
+        await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flight-scheduler-save')!).assignments.length)).toBe(3);
+        await page.reload();
+        await page.getByText('더 보기', { exact: true }).click();
+        await page.getByRole('button', { name: '정답 보기', exact: true }).click();
+        await expect(page.getByRole('status')).toContainText(`${count}편 배정 / 연결 검토 0건`, { timeout: 1000 });
+        expect(workers).toEqual([]);
+    });
+}
+
+
 for (const width of [360, 1280]) {
     for (const [airline, count, dayCount, lateFlights] of [
         ['에어프레미아', 114, 9, ['YP602-BKK-ICN', 'YP102-LAX-ICN', 'YP112-SFO-ICN', 'YP152-HNL-ICN', 'YP132-EWR-ICN', 'YP136-IAD-ICN']],

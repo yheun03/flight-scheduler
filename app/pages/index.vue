@@ -196,9 +196,9 @@
                                 @change="loadCsv"
                             >
                             <button v-if="dataset.pending" class="button" @click="openFerry">수동 페리 계획</button>
-                            <button v-if="dataset.kind !== 'fiction'" class="button" :disabled="answerBusy" :aria-busy="answerBusy" @click="showAnswer">
+                            <button v-if="dataset.kind !== 'fiction'" class="button" @click="showAnswer">
                                 <AppIcon name="grid" />
-                                {{ answerBusy ? '배정안 비교 중' : '정답 보기' }}
+                                정답 보기
                             </button>
                             <button class="button button--primary" @click="showResults">
                                 <AppIcon name="check" />
@@ -846,7 +846,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
             </div>
             <template v-if="dialogType === 'results'">
                 <div ref="resultCard" class="result-card">
-                    <h3 class="result-card__heading">{{ dataset.airlineName }} 운영 결과 / 2026.11.16~22</h3>
+                    <h3 class="result-card__heading">{{ dataset.airlineName }} 운영 결과 / {{ scheduleSnapshot.weekLabel }}</h3>
                     <div class="result-hero" :class="{ 'result-hero--clear': result.cleared }">
                         <span class="result-hero__icon">
                             <AppIcon :name="result.cleared ? 'check' : 'chart'" />
@@ -1069,7 +1069,8 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
 <script setup lang="ts">
 import type { Assignment, Block, Ferry } from '~/types/scheduler';
 import { toBlob } from 'html-to-image';
-import { airports, sources } from '~/data/schedules';
+import { airports, sources, scheduleSnapshot } from '~/data/schedules';
+import weeklyAnswers from '~/data/weekly-answers.json';
 import { dayLabel, getRouteCatalog } from '~/data/weeklyNetwork';
 import {
     evaluate,
@@ -1777,37 +1778,15 @@ function showResults() {
     openDialog('results');
     prepareResultImage();
 }
-const answerBusy = ref(false);
-let answerWorker: Worker | null;
-function stopAnswer() {
-    answerWorker?.terminate();
-    answerWorker = null;
-    answerBusy.value = false;
-}
-watch(dataset, stopAnswer);
-onBeforeUnmount(stopAnswer);
 function showAnswer() {
-    if (answerBusy.value) return;
-    const scenario = dataset.value;
-    const original = assignments.value;
-    answerBusy.value = true;
-    try {
-        answerWorker = new Worker(new URL('../utils/answer.worker.ts', import.meta.url), { type: 'module' });
-        answerWorker.onmessage = ({ data }) => {
-            stopAnswer();
-            if (data.error) return toast(data.error);
-            if (dataset.value !== scenario || assignments.value !== original) return toast('배정이 변경되어 계산 결과를 적용하지 않았습니다.');
-            commit(data.plan);
-            selectedId.value = blocks.value[0]?.id || null;
-            answerShown.value = true;
-            toast(`비교한 배정안 중 최고 ${result.value.score}점 / ${result.value.completed}편 배정 / 연결 검토 ${conflicts.value.length}건`);
-        };
-        answerWorker.onerror = () => { stopAnswer(); toast('배정안을 계산하지 못했습니다. 다시 시도해 주세요.'); };
-        answerWorker.postMessage({ dataset: scenario, current: original.map((a) => ({ ...a })) });
-    } catch (error) {
-        stopAnswer();
-        toast((error instanceof Error ? error.message : '처리 중 오류가 발생했습니다.'));
-    }
+    const answer = weeklyAnswers.answers.find((item) => item.datasetId === dataset.value.id);
+    if (!answer) return toast('현재 시간표의 정답 데이터가 없습니다.');
+    repeat.value = false;
+    commit(answer.assignments.map((assignment) => ({ ...assignment })));
+    selectedId.value = blocks.value[0]?.id || null;
+    answerShown.value = true;
+    toast(`정답 배정 적용 완료 / ${result.value.score}점 / ${result.value.completed}편 배정 / 연결 검토 ${conflicts.value.length}건`);
+    scrollTimeline();
 }
 function keydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && picker.value?.open && !dialog.value?.open) {
