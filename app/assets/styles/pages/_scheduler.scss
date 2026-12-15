@@ -164,10 +164,6 @@ h2 {
 .flight-catalog {
     min-height: calc(100vh - 64px);
     transition: background-color 0.2s ease;
-    &--mint {
-        --airline-accent: var(--color-success);
-        background: var(--color-surface-strong);
-    }
     &--sky {
         --airline-accent: var(--color-primary);
         background: var(--color-surface-strong);
@@ -1313,12 +1309,6 @@ h1 {
         background-color: var(--color-surface);
         border-color: var(--color-border);
     }
-}
-.detail__source {
-    font-size: 0.875rem;
-    color: $muted;
-    line-height: 1.7;
-    margin: 0 20px 8px;
 }
 .validation {
     grid-column: 2;

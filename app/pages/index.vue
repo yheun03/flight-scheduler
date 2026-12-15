@@ -32,13 +32,10 @@
             >
                 <AppIcon name="settings" />
             </button>
-            <button class="sidebar__item" aria-label="운영 결과" title="운영 결과" @click="showResults">
-                <AppIcon name="chart" />
-            </button>
             <button
                 class="sidebar__item"
-                aria-label="데이터 출처"
-                title="데이터 출처"
+                aria-label="데이터 출처와 검증 범위"
+                title="데이터 출처와 검증 범위"
                 @click="openDialog('sources')"
             >
                 <AppIcon name="folder" />
@@ -77,7 +74,7 @@
                             {{ dataset.airlineName }} 로테이션 시뮬레이터
                         </h1>
                         <p>
-                            2026.11.16~22 시간표를 기체에 배정하세요. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
+                            운항편을 선택하고 기체를 배정하세요. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
                         </p>
                     </div>
                 </div>
@@ -95,11 +92,10 @@
                         </select>
                     </label>
                     <span v-if="dataset.pending?.length">시각 확인 대기 {{ dataset.pending.length }}편</span>
-                    <button class="text-button" @click="openDialog('sources')">출처와 검증 범위</button>
                 </div>
 
                 <button v-if="answerShown && dataset.pending?.length" class="button" @click="openPending">
-                    정답 배정에서 시각 확인 대기 중인 {{ dataset.pending.length }}편 보기
+                    시각 확인 대기 중인 {{ dataset.pending.length }}편 보기
                 </button>
                 <section class="metrics" aria-label="운영 요약">
                     <article class="metric">
@@ -319,7 +315,7 @@
                                     <span class="timeline__aircraft-icon"><AppIcon name="plane" /></span>
                                     <div>
                                         <strong>{{ plane.id }}</strong>
-                                        <small v-if="plane.model || dataset.airlineCode === 'RS' || dataset.airlineCode === 'YP'">{{ plane.model || (dataset.airlineCode === 'RS' ? 'A321-200' : 'B787-9') }}</small>
+                                        <small v-if="plane.model || dataset.airlineCode === 'YP'">{{ plane.model || 'B787-9' }}</small>
                                         <small>
                                             <span>{{ loadFor(plane.id).count }}개 운항</span>
                                         </small>
@@ -650,15 +646,6 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                     </option>
                                 </select>
                             </label>
-                            <p class="detail__source">
-                                {{
-                                    dataset.kind === 'fiction'
-                                        ? '가상 연습용 시간표'
-                                        : '11월 16일~22일 / ' + selected.outbound.sourceId
-                                }}
-                                <br >
-                                준비 시간, 정비와 기체 수는 게임 설정입니다.
-                            </p>
                             <button
                                 class="text-button"
                                 :disabled="!assignedPlane(selected.id)"
@@ -734,9 +721,8 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                 <div class="page-heading">
                     <div>
                         <h1>항공사별 주간 운항 노선</h1>
-                        <p>11월 정규 노선과 11월 16일~22일의 편명별 운항 요일을 확인하세요.</p>
+                        <p>편명별 운항 요일과 현지 시각을 확인하세요.</p>
                     </div>
-                    <span class="badge">11월 22일 기준</span>
                 </div>
                 <div class="flight-catalog__toolbar">
                     <div class="flight-catalog__airlines" role="group" aria-label="항공사 선택">
@@ -782,7 +768,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         </summary>
                         <div v-if="route.flights.length" class="flight-catalog__table-wrap" tabindex="0" role="region" :aria-label="`${route.origin}에서 ${route.destination} 운항 편명과 예정 시각`">
                             <table class="flight-catalog__table">
-                                <thead><tr><th>편명</th><th>11월 16일~22일 운항 요일</th><th>현지 예정 시각</th></tr></thead>
+                                <thead><tr><th>편명</th><th>운항 요일</th><th>현지 예정 시각</th></tr></thead>
                                 <tbody>
                                     <tr v-for="flight in route.flights" :key="[flight.flight_number, flight.departure_time_local, flight.days].join('-')">
                                         <td><strong>{{ flight.flight_number }}</strong></td>
@@ -792,7 +778,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                 </tbody>
                             </table>
                         </div>
-                        <p v-else>11월 취항 목록에 있는 노선입니다. 기준 주간 편명과 시간은 미확인입니다.</p>
+                        <p v-else>등록된 운항편이 없습니다.</p>
                     </details>
                 </section>
             </main>
@@ -974,28 +960,16 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                 </p>
             </template>
             <template v-if="dialogType === 'sources'">
-                <p class="modal__intro">
-                    현지 출발일 기준으로 정기편을 수록합니다. 예정 시각 확인 대기 편은 운항 카드에서 조회할 수 있습니다.
-                    페리는 기체 이동을 위해 추가하는 게임용 계획편입니다. 인천과 김포 사이는 45분, 다른 공항 사이는 거리를 기준으로 소요 시간을 추정합니다.
-                </p>
+                <p class="modal__intro">{{ scheduleSnapshot.verificationNote }}</p>
                 <article v-for="source in sources" :key="source.id" class="source-card">
                     <span class="badge badge--neutral">{{ source.status }}</span>
-                    <h3>
-                        <a v-if="source.sourceUrl" :href="source.sourceUrl" target="_blank" rel="noreferrer">
-                            {{ source.title }}
-                        </a>
-                        <span v-else>{{ source.title }}</span>
-                    </h3>
+                    <h3><a :href="source.sourceUrl" target="_blank" rel="noreferrer">{{ source.title }}</a></h3>
                     <p>{{ source.note }}</p>
-                    <small>확인: {{ source.checkedAt }} / 적용: {{ source.appliesTo }}</small>
                 </article>
-                <p class="modal__note">
-                    주간 시나리오의 기체 배정과 페리는 실제 등록기호별 운항 이력을 의미하지 않습니다.
-                </p>
             </template>
             <template v-if="dialogType === 'levels'">
                 <p class="modal__intro">
-                    운용 기단에는 리스기가 포함됩니다. 수록 편명은 11월 16일부터 22일까지 시나리오에 반영한 범위입니다.
+                    항공사를 선택하고 주간 운항 계획을 완성하세요.
                 </p>
                 <div class="level-list">
                     <article
@@ -1021,6 +995,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                 </p>
             </template>
             <template v-if="dialogType === 'help'">
+                <p class="modal__intro">운항 시간표는 {{ scheduleDateLabel }} 기준으로 맞췄습니다.</p>
                 <ol class="help-list">
                     <li>
                         <strong>운항편을 선택하세요.</strong>
@@ -1085,6 +1060,10 @@ import {
     HOUR,
 } from '~/utils/game';
 
+const scheduleDateLabel = new Intl.DateTimeFormat('ko-KR', {
+    dateStyle: 'long', timeZone: 'Asia/Seoul',
+}).format(Date.parse(`${scheduleSnapshot.checkedAt}T00:00:00+09:00`));
+
 const { datasets, airlineSchedules } = useScenarios();
 const defaultDataset = datasets[0];
 if (!defaultDataset) throw new Error('사용 가능한 시간표가 없습니다.');
@@ -1112,8 +1091,8 @@ const timelineScroll = ref<HTMLElement>(null!);
 const csvInput = ref<HTMLInputElement>(null!);
 let noticeTimer: ReturnType<typeof setTimeout>;
 const fleetInfo: Record<string, string> = {
-    '파라타항공': '운용 5대 (10월 확인) / A320-200 2대, A330-200 3대. 6호기 HL8788 도입 계약',
-    '에어프레미아': '운용 9대 (11월 20일) / B787-9',
+    '파라타항공': '게임 배정 기체 8대 / 실제 기단별 운항 이력과 다릅니다.',
+    '에어프레미아': '게임 배정 기체 9대 / B787-9',
 };
 const levels = ['YP', 'WE'].map((code) => {
     const scenario = datasets.find((item) => item.airlineCode === code && item.kind === 'weekly');
@@ -1368,6 +1347,7 @@ function toast(message: string) {
 }
 function persistSession() {
     try {
+        sessionStorage.setItem('flight-active-dataset', dataset.value.id);
         sessionStorage.setItem(
             `flight-session-${dataset.value.id}`,
             JSON.stringify(makeSave(dataset.value, assignments.value, playId.value, repeat.value)),
@@ -1495,8 +1475,8 @@ function changeDataset(id: string) {
     undoStack.value = [];
     redoStack.value = [];
     airportFilter.value = 'all';
-    updateShareUrl();
     restoreSession();
+    persistSession();
     focusSelectedBlock(false);
 }
 function selectLevel(level: { datasetId: string; name: string }) {
@@ -1506,14 +1486,6 @@ function selectLevel(level: { datasetId: string; name: string }) {
     }
     changeDataset(level.datasetId);
     dialog.value.close();
-}
-function updateShareUrl() {
-    const airline = airlineSchedules.find((item) => item.code === dataset.value.airlineCode);
-    if (!airline) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('airline', airline.id);
-    url.searchParams.set('scenario', dataset.value.id);
-    window.history.replaceState(null, '', url);
 }
 function newPlay() {
     playId.value = crypto.randomUUID();
@@ -1667,7 +1639,9 @@ function openSurface(surface: HTMLDialogElement, modal = true) {
 function restoreDialogFocus(event: Event) {
     if (!(event.target instanceof HTMLDialogElement) || event.target.open) return;
     const trigger = returnFocus.get(event.target);
-    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    const menu = trigger?.closest('details');
+    if (menu && !menu.open) menu.querySelector('summary')?.focus({ preventScroll: true });
+    else if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 }
 function syncViewport() {
     if (picker.value?.open) {
@@ -1808,15 +1782,19 @@ function keydown(event: KeyboardEvent) {
 watch(repeat, persistSession);
 onMounted(() => {
     playId.value = crypto.randomUUID();
-    const params = new URLSearchParams(window.location.search);
-    const sharedAirline = airlineSchedules.find((airline) => airline.id === params.get('airline'));
-    const sharedDataset = datasets.find((item) => item.id === params.get('scenario') || item.id === params.get('scenario') + '-legs');
-    const airlineDataset = datasets.find((item) => item.airlineCode === sharedAirline?.code);
-    if (sharedDataset && (!sharedAirline || sharedDataset.airlineCode === sharedAirline.code))
-        dataset.value = sharedDataset;
-    else if (airlineDataset) dataset.value = airlineDataset;
-    if (sharedAirline) selectedAirlineId.value = sharedAirline.id;
-    updateShareUrl();
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('airline') || url.searchParams.has('scenario')) {
+        url.searchParams.delete('airline');
+        url.searchParams.delete('scenario');
+        window.history.replaceState(null, '', url);
+    }
+    try {
+        const savedDataset = datasets.find(item => item.id === sessionStorage.getItem('flight-active-dataset'));
+        if (savedDataset) dataset.value = savedDataset;
+        selectedAirlineId.value = scenarioAirline.value?.id || defaultAirline.id;
+    } catch {
+        // Use the default airline when session storage is unavailable.
+    }
     restoreSession();
     focusSelectedBlock(false);
     syncViewport();

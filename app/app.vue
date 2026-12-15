@@ -16,7 +16,7 @@ useHead({
         '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Flight Scheduler',
         url: 'https://yheun03.github.io/flight-scheduler/', inLanguage: 'ko', applicationCategory: 'GameApplication',
         operatingSystem: 'Web', isAccessibleForFree: true,
-        description: '2026년 11월 시간표 스냅샷으로 기체 배정을 연습하는 퍼즐. 실제 운항 이력이나 실시간 정보는 제공하지 않습니다.',
+        description: '운항편에 기체를 배정하고 주간 운항 계획을 완성하는 퍼즐. 실제 운항 이력이나 실시간 정보는 제공하지 않습니다.',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, sameAs: 'https://github.com/yheun03/flight-scheduler',
     }) }],
 });

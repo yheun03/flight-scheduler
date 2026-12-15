@@ -23,27 +23,28 @@ test('SSR returns the main content and hydration preserves assignment, save and 
     await selected.blur();
     await page.keyboard.press('Meta+z');
     await expect(selected).toHaveValue('HL8702');
-    await page.getByRole('button', { name: '운영 결과', exact: true }).click();
+    await page.getByText('더 보기', { exact: true }).click();
+    await page.getByRole('button', { name: '운항 검증', exact: true }).click();
     await expect(page.getByRole('dialog', { name: '운영 결과' })).toBeVisible();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'PNG 저장', exact: true }).click();
     expect((await download).suggestedFilename()).toBe('flight-scheduler-result.png');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: '운영 결과', exact: true })).toBeFocused();
+    await expect(page.getByText('더 보기', { exact: true })).toBeFocused();
     expect(errors).toEqual([]);
 });
 
-test('scenario, search, catalog and worker remain usable', async ({ page }) => {
+test('scenario, search, catalog and saved answer remain usable', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('시간표 데이터셋').selectOption({ label: '파라타항공 주간 운항' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('파라타항공');
     await page.getByText('더 보기', { exact: true }).click();
     await page.getByRole('button', { name: '정답 보기' }).click();
-    await expect(page.getByRole('status')).toContainText('비교한 배정안', { timeout: 30000 });
+    await expect(page.getByRole('status')).toContainText('정답 배정 적용 완료', { timeout: 1000 });
     await page.getByRole('button', { name: '항공사별 운항 편명', exact: true }).click();
     await expect(page.getByRole('heading', { name: '항공사별 주간 운항 노선' })).toBeVisible();
     await expect(page.getByRole('group', { name: '항공사 선택' }).getByRole('button')).toHaveCount(2);
-    await expect(page.getByRole('group', { name: '항공사 선택' })).not.toContainText(/에어서울|에어부산|진에어|아시아나|대한항공/);
+    await expect(page.getByRole('group', { name: '항공사 선택' }).getByRole('button')).toHaveText([/에어프레미아/, /파라타항공/]);
     await expect.poll(() => page.locator('.flight-catalog__logo img').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await page.getByRole('button', { name: '운항 스케줄', exact: true }).click();
     await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
@@ -112,6 +113,7 @@ test('blocked storage falls back to system theme and reports save failure', asyn
     await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('저장할 수 없습니다');
 });
+
 
 for (const [airline, count] of [['에어프레미아', 114], ['파라타항공', 140]] as const) {
     test(`${airline} applies its saved answer immediately and supports undo`, async ({ page }) => {
@@ -195,3 +197,28 @@ for (const width of [360, 1280]) {
         });
     }
 }
+
+
+test('legacy scenario links become a clean URL and only the two airlines can be selected', async ({ page }) => {
+    await page.goto('/?airline=airpremia&scenario=airpremia-weekly-20261122-v2-legs');
+    await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+    await expect.poll(() => new URL(page.url()).search).toBe('');
+    await expect(page.getByLabel('시간표 데이터셋').locator('option')).toHaveText(['에어프레미아 주간 운항', '파라타항공 주간 운항']);
+    await page.getByRole('button', { name: '시나리오와 난이도', exact: true }).click();
+    const levels = page.locator('.level-list');
+    await expect(levels.locator('article')).toHaveCount(2);
+    await expect(levels.locator('h3')).toHaveText(['에어프레미아', '파라타항공']);
+    await levels.locator('article').filter({ hasText: '파라타항공' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('파라타항공');
+    expect(new URL(page.url()).search).toBe('');
+    await expect(page.locator('.sidebar').getByRole('button', { name: '운영 결과', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: '데이터 출처와 검증 범위', exact: true }).click();
+    const sourcesDialog = page.getByRole('dialog');
+    await expect(sourcesDialog.locator('.source-card')).toHaveCount(6);
+    await expect(sourcesDialog).toContainText('에어프레미아 국제선 114편');
+    await expect(sourcesDialog).toContainText('파라타항공 국제선 110편');
+    await expect(sourcesDialog).not.toContainText('11월 16일');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '플레이 가이드', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('운항 시간표는 2026년 12월 15일 기준으로 맞췄습니다.');
+});

@@ -16,7 +16,7 @@ export default defineNuxtConfig({
                 {
                     name: 'description',
                     content:
-                        '2026년 11월 16~22일 시간표 스냅샷으로 기체 배정과 페리 연결을 연습하는 항공사 운영 퍼즐. 운항 충돌, 준비 시간과 비용을 확인하고 운영 결과를 PNG로 저장하세요.',
+                        '기체 배정과 페리 연결을 연습하는 항공사 운영 퍼즐. 운항 충돌, 준비 시간과 비용을 확인하고 운영 결과를 PNG로 저장하세요.',
                 },
                 { name: 'color-scheme', content: 'light dark' },
                 { property: 'og:type', content: 'website' },
@@ -26,7 +26,7 @@ export default defineNuxtConfig({
                 {
                     property: 'og:description',
                     content:
-                        '시간표 스냅샷을 기체에 배정하고 운항 충돌, 준비 시간, 비용과 점수를 확인하는 브라우저 퍼즐입니다. 실제 운항 계획이나 여행 예약용 정보가 아닙니다.',
+                        '운항편에 기체를 배정하고 운항 충돌, 준비 시간, 비용과 점수를 확인하는 브라우저 퍼즐입니다. 실제 운항 계획이나 여행 예약용 정보가 아닙니다.',
                 },
                 { property: 'og:url', content: 'https://yheun03.github.io/flight-scheduler/' },
             ],
