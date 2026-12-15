@@ -144,11 +144,11 @@ for (const [airline, count] of [['에어프레미아', 114], ['파라타항공',
 
 
 for (const width of [360, 1280]) {
-    for (const [airline, count, dayCount, lateFlights] of [
-        ['에어프레미아', 114, 9, ['YP602-BKK-ICN', 'YP102-LAX-ICN', 'YP112-SFO-ICN', 'YP152-HNL-ICN', 'YP132-EWR-ICN', 'YP136-IAD-ICN']],
-        ['파라타항공', 140, 8, ['WE202-DAD-ICN', 'WE272-HAN-ICN']],
+    for (const [airline, count, lateFlights] of [
+        ['에어프레미아', 114, ['YP602-BKK-ICN', 'YP102-LAX-ICN', 'YP112-SFO-ICN', 'YP152-HNL-ICN', 'YP132-EWR-ICN', 'YP136-IAD-ICN']],
+        ['파라타항공', 140, ['WE202-DAD-ICN', 'WE272-HAN-ICN']],
     ] as const) {
-        test(`${airline} shows every Sunday return and its full block at ${width}px`, async ({ page }) => {
+        test(`${airline} wraps Sunday flights into the first Monday at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width: 1280, height: 900 });
             await page.goto('/');
             await page.getByLabel('시간표 데이터셋').selectOption({ label: `${airline} 주간 운항` });
@@ -156,44 +156,63 @@ for (const width of [360, 1280]) {
             await page.getByRole('button', { name: '정답 보기', exact: true }).click();
             await page.setViewportSize({ width, height: 900 });
             const timeline = page.locator('.timeline');
-            await expect(timeline.locator('.flight-block')).toHaveCount(count);
-            await expect(timeline.locator('.timeline__date')).toHaveCount(dayCount);
-            await expect(timeline.locator('.timeline__date').last()).toContainText('다음 주');
+            const uniqueFlights = await timeline.locator('.flight-block').evaluateAll(elements =>
+                new Set(elements.map(element => element.getAttribute('data-rotation-id'))).size);
+            expect(uniqueFlights).toBe(count);
+            await expect(timeline.locator('.timeline__date')).toHaveCount(7);
+            await expect(timeline.locator('.timeline__date').first()).toContainText('월');
+            await expect(timeline.locator('.timeline__date').last()).toContainText('일');
+            await expect(timeline).not.toContainText('다음 주');
             await expect(timeline.locator('.timeline__date--weekend')).toHaveCount(2);
             for (const flight of lateFlights) {
-                const block = timeline.locator(`[data-rotation-id="2026-12-20-${flight}"]`);
+                const block = timeline.locator(`[data-rotation-id="2026-12-20-${flight}"][data-week-offset="1"]`);
                 await block.scrollIntoViewIfNeeded();
                 await expect(block).toBeInViewport();
-                const bounds = await block.evaluate((element) => {
+                const bounds = await block.evaluate(element => {
                     const box = element.getBoundingClientRect();
                     const track = element.closest('.timeline__track')!.getBoundingClientRect();
-                    return { width: box.width, end: box.right, trackEnd: track.right };
+                    return { width: box.width, end: box.right, trackEnd: track.right,
+                        left: parseFloat((element as HTMLElement).style.left) };
                 });
+                expect(bounds.left).toBeLessThan(100 / 7);
                 expect(bounds.width).toBeGreaterThan(0);
                 expect(bounds.end).toBeLessThanOrEqual(bounds.trackEnd + 1);
             }
             if (airline === '에어프레미아') {
-                const overnight = timeline.locator('[data-rotation-id="2026-12-20-YP101-ICN-LAX"]');
-                await expect(overnight).toHaveCount(1);
-                const span = await overnight.evaluate(element => ({
+                const copies = timeline.locator('[data-rotation-id="2026-12-20-YP101-ICN-LAX"]');
+                await expect(copies).toHaveCount(2);
+                const head = copies.and(page.locator('[data-week-offset="1"]'));
+                const tail = copies.and(page.locator('[data-week-offset="0"]'));
+                const styles = await head.evaluate(element => ({
                     start: parseFloat((element as HTMLElement).style.left),
-                    end: parseFloat((element as HTMLElement).style.left) + parseFloat((element as HTMLElement).style.width),
+                    width: parseFloat((element as HTMLElement).style.width),
                 }));
-                const mondayStart = 7 / dayCount * 100;
-                expect(span.start).toBeLessThan(mondayStart);
-                expect(span.end).toBeGreaterThan(mondayStart);
-                await expect(timeline.locator('.timeline__date').nth(7)).toContainText('21');
-                await expect(timeline.locator('.timeline__date').nth(7)).toContainText('월');
+                expect(styles.start).toBe(0);
+                // Sunday ICN departure arrives Monday 00:20 KST and is ready at 01:20.
+                expect(styles.width).toBeCloseTo(80 / (7 * 24 * 60) * 100, 4);
+                const sundayEnd = await tail.evaluate(element =>
+                    parseFloat((element as HTMLElement).style.left) + parseFloat((element as HTMLElement).style.width));
+                expect(sundayEnd).toBeCloseTo(100, 4);
+                expect(await head.locator('.flight-block__segment--0').evaluate(element => Number(getComputedStyle(element).flexGrow))).toBe(1200000);
+                expect(await head.locator('.flight-block__segment--3').evaluate(element => Number(getComputedStyle(element).flexGrow))).toBe(3600000);
+                await head.scrollIntoViewIfNeeded();
+                await head.click();
+                await expect(head).toHaveAttribute('aria-pressed', 'true');
+                await expect(tail).toHaveAttribute('aria-pressed', 'true');
+                await expect(page.getByRole('dialog', { name: /YP101/ })).toContainText('12. 21.');
+                await page.keyboard.press('Escape');
             }
             const borders = await timeline.locator('.timeline__track').first().evaluate(element => {
                 const style = getComputedStyle(element);
                 return { days: Number(style.getPropertyValue('--timeline-days')), sizes: style.backgroundSize };
             });
-            expect(borders.days).toBe(dayCount);
+            expect(borders.days).toBe(7);
             expect(borders.sizes).not.toBe('auto');
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+            await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
+            expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flight-scheduler-save')!).assignments.length)).toBe(count);
             await page.getByLabel('시간표 데이터셋').selectOption({ label: `${airline === '에어프레미아' ? '파라타항공' : '에어프레미아'} 주간 운항` });
-            await expect(timeline.locator('.timeline__date')).toHaveCount(airline === '에어프레미아' ? 8 : 9);
+            await expect(timeline.locator('.timeline__date')).toHaveCount(7);
         });
     }
 }

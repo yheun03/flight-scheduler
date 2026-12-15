@@ -286,7 +286,6 @@
                                     >
                                         <span>
                                             {{ day.label }}
-                                            <small v-if="day.start >= dataset.weekEnd">다음 주</small>
                                         </span>
                                         <div class="timeline__hours">
                                             <span v-for="hour in ['00', '06', '12', '18']" :key="hour">
@@ -333,7 +332,7 @@
                                         :key="m.id"
                                         class="maintenance-block"
                                         :style="position(m)"
-                                        :title="`필수 게임 정비 ${formatDate(m.start)} ~ ${formatDate(m.end)}`"
+                                        :title="`필수 게임 정비 ${formatDate(m.start + m.offset)} ~ ${formatDate(m.end + m.offset)}`"
                                     >
                                         정비
                                     </span>
@@ -342,16 +341,19 @@ v-for="f in ferriesByPlane.get(plane.id)"
                                         :key="f.id" class="maintenance-block" :style="position(f)"
                                         :title="f.from + ' → ' + f.to + ' 계획 페리 ' + f.minutes + '분 / ' + number(ferryCost(dataset, f.minutes)) + ' 크레딧'">페리</span>
                                     <AppFlightBlock
-                                        v-for="block in planeBlocks(plane.id)"
-                                        :key="block.id"
-                                        :block="block"
-                                        :data-rotation-id="block.id"
+                                        v-for="part in planeBlocks(plane.id)"
+                                        :key="part.key"
+                                        :block="part.block"
+                                        :display-start="part.start + part.offset"
+                                        :display-end="part.end + part.offset"
+                                        :data-rotation-id="part.block.id"
+                                        :data-week-offset="part.offset / (rangeEnd - rangeStart)"
                                         compact
-                                        :selected="selectedId === block.id"
-                                        :invalid="hasIssue(block.id)"
+                                        :selected="selectedId === part.block.id"
+                                        :invalid="hasIssue(part.block.id)"
                                         :style="{
-                                            ...position(block),
-                                            top: 7 + laneFor(block.id, plane.id) * 38 + 'px',
+                                            ...position(part),
+                                            top: 7 + laneFor(part.key, plane.id) * 38 + 'px',
                                         }"
                                         @select="inspectFlight"
                                         @drag-start="dragId = $event"
@@ -398,7 +400,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                             주간 반복 검사
                         </label>
                         <span v-else class="timeline-footer__note">
-                            날짜를 넘기는 운항편은 도착 후 준비가 끝날 때까지 이어집니다.
+                            일요일 이후 구간은 처음 월요일에 이어 표시합니다.
                         </span>
                     </div>
                 </section>
@@ -1005,7 +1007,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         <p>
                             상세의 배정 기체 메뉴를 사용하거나 블록 전체를 기체 행으로 드래그합니다. 시각은
                             바뀌지 않으며 주간 시간표의 각 편도편을 개별 배정합니다.
-                            일요일 출발편이 월요일에 도착하면 월요일 칸이 자동으로 추가되고 운항 블록이 도착 후 준비 완료까지 이어집니다.
+                            일요일 이후로 이어지는 운항편은 처음 월요일 칸에 연결해 표시합니다. 날짜와 배정은 유지하며, 일요일 구간과 월요일 연결 구간은 같은 운항편입니다.
                         </p>
                     </li>
                     <li>
@@ -1261,16 +1263,7 @@ const pickerBlocks = computed(() => {
 });
 const selected = computed(() => blocks.value.find((b) => b.id === selectedId.value));
 const rangeStart = computed(() => dataset.value.weekStart);
-// Include arrival and preparation on the following day without duplicating the flight.
-const rangeEnd = computed(() => {
-    const lastEnd = Math.max(
-        dataset.value.weekEnd,
-        ...blocks.value.map((block) => block.end),
-        ...dataset.value.maintenance.map((maintenance) => maintenance.end),
-        ...ferryOptions.value.filter((ferry) => ferry.active).map((ferry) => ferry.end),
-    );
-    return rangeStart.value + Math.ceil((lastEnd - rangeStart.value) / (24 * HOUR)) * 24 * HOUR;
-});
+const rangeEnd = computed(() => dataset.value.weekEnd);
 const days = computed(() =>
     Array.from({ length: (rangeEnd.value - rangeStart.value) / (24 * HOUR) }, (_, index) => {
         const start = rangeStart.value + index * 24 * HOUR;
@@ -1307,7 +1300,9 @@ const ferriesByPlane = computed(() => {
     for (const ferry of ferryOptions.value) {
         if (!ferry.active) continue;
         if (!groups.has(ferry.aircraftId)) groups.set(ferry.aircraftId, []);
-        groups.get(ferry.aircraftId)!.push(ferry);
+        for (const part of timelineParts(ferry)) {
+            groups.get(ferry.aircraftId)!.push({ ...ferry, ...part, id: `${ferry.id}:${part.offset}` });
+        }
     }
     return groups;
 });
@@ -1317,31 +1312,45 @@ const invalidPlanes = computed(() => new Set(conflicts.value.map((issue) => issu
 const loadFor = (id: string) => loadsById.value.get(id)!;
 const hasIssue = (id: string) => invalidFlights.value.has(id);
 const issuesForPlane = (id: string) => invalidPlanes.value.has(id);
-function visible(b: { start: number; end: number }) {
-    return b.start < rangeEnd.value && b.end > rangeStart.value;
+// Project each visible portion into the same Monday-to-Sunday calendar.
+// The original block stays intact for selection, dragging and validation.
+function timelineParts(block: { start: number; end: number }) {
+    const week = rangeEnd.value - rangeStart.value;
+    const parts: { start: number; end: number; offset: number }[] = [];
+    if (!Number.isFinite(block.start) || !Number.isFinite(block.end) || block.end <= block.start) return parts;
+    for (let offset = Math.floor((block.start - rangeStart.value) / week) * week;
+        rangeStart.value + offset < block.end; offset += week) {
+        const start = Math.max(block.start, rangeStart.value + offset);
+        const end = Math.min(block.end, rangeEnd.value + offset);
+        if (start < end) parts.push({ start: start - offset, end: end - offset, offset });
+    }
+    return parts;
 }
+type TimelineBlock = { block: Block; start: number; end: number; offset: number; key: string };
 const timelineRows = computed(() => {
-    const rows = new Map(dataset.value.aircraft.map(({ id }) => [id, { blocks: [] as Block[], ends: [] as number[], lanes: new Map<string, number>() }]));
+    const rows = new Map(dataset.value.aircraft.map(({ id }) => [id, { blocks: [] as TimelineBlock[], ends: [] as number[], lanes: new Map<string, number>() }]));
     for (const block of blocks.value) {
         const row = rows.get(assignedPlane(block.id));
-        if (row && visible(block)) row.blocks.push(block);
+        if (!row) continue;
+        for (const part of timelineParts(block)) row.blocks.push({ ...part, block, key: `${block.id}:${part.offset}` });
     }
     for (const row of rows.values()) {
-        row.blocks.sort((a, b) => a.start - b.start);
-        for (const block of row.blocks) {
-            let lane = row.ends.findIndex((end) => end <= block.start);
+        row.blocks.sort((a, b) => a.start - b.start || a.key.localeCompare(b.key));
+        for (const part of row.blocks) {
+            let lane = row.ends.findIndex((end) => end <= part.start);
             if (lane < 0) lane = row.ends.length;
-            row.ends[lane] = block.end;
-            row.lanes.set(block.id, lane);
+            row.ends[lane] = part.end;
+            row.lanes.set(part.key, lane);
         }
     }
     return rows;
 });
 const planeBlocks = (id: string) => timelineRows.value.get(id)!.blocks;
-const laneFor = (blockId: string, id: string) => timelineRows.value.get(id)!.lanes.get(blockId) || 0;
+const laneFor = (key: string, id: string) => timelineRows.value.get(id)!.lanes.get(key) || 0;
 const rowHeight = (id: string) => 46 + Math.max(0, timelineRows.value.get(id)!.ends.length - 1) * 38;
 function visibleMaintenance(id: string) {
-    return dataset.value.maintenance.filter((m) => m.aircraftId === id && visible(m));
+    return dataset.value.maintenance.filter(m => m.aircraftId === id).flatMap(m =>
+        timelineParts(m).map(part => ({ ...m, ...part, id: `${m.id}:${part.offset}` })));
 }
 function position(block: { start: number; end: number }) {
     const start = Math.max(block.start, rangeStart.value);

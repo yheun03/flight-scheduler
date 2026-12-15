@@ -38,6 +38,7 @@
         <span class="flight-block__segments" aria-hidden="true">
             <span
                 v-for="(part, i) in segments"
+                v-show="part > 0"
                 :key="i"
                 :class="`flight-block__segment flight-block__segment--${i}`"
                 :style="{ flexGrow: part }"
@@ -60,7 +61,7 @@ import { airports } from '~/data/schedules';
 import type { Block } from '~/types/scheduler';
 const formatTime = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Seoul' });
 const formatWeekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'short', timeZone: 'Asia/Seoul' });
-const props = defineProps<{ block: Block; selected?: boolean; invalid?: boolean; compact?: boolean }>();
+const props = defineProps<{ block: Block; selected?: boolean; invalid?: boolean; compact?: boolean; displayStart?: number; displayEnd?: number }>();
 const emit = defineEmits<{ select: [id: string]; 'drag-start': [id: string]; 'drag-end': [] }>();
 const destination = computed(() => airports[props.block.outbound.to]?.name || props.block.outbound.to);
 const time = (value: number) => formatTime.format(value);
@@ -73,7 +74,10 @@ const weekdayShort = computed(() => props.block.outbound.weekday.replace('요일
 const arrivalWeekday = computed(() => formatWeekday.format(props.block.arrival).replace('요일', ''));
 const segments = computed(() => {
     const b = props.block;
-    return [b.outEnd - b.start, b.inStart - b.outEnd, b.arrival - b.inStart, b.end - b.arrival];
+    const start = props.displayStart ?? b.start;
+    const end = props.displayEnd ?? b.end;
+    return [[b.start, b.outEnd], [b.outEnd, b.inStart], [b.inStart, b.arrival], [b.arrival, b.end]]
+        .map(([from, to]) => Math.max(0, Math.min(to!, end) - Math.max(from!, start)));
 });
 const label = computed(
     () =>
