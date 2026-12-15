@@ -146,3 +146,10 @@ GitHub Pages 설정은 Deploy from a branch, gh-pages 브랜치의 `/ (root)`를
 Nuxt 4.7.1을 유지합니다. `archiver`의 `readdir-glob`을 4.0.0으로, `@mapbox/node-pre-gyp`의 `tar`를 8.1.7로 제한해 취약한 하위 버전을 제거했습니다. 전체 `npm audit` 결과는 0건입니다.
 
 `tar` 8은 기존 Node 스트림과 콜백 API를 변경했으므로 단순 override만으로는 설치 도구가 동작하지 않습니다. `patches/@mapbox+node-pre-gyp+2.0.3.patch`가 압축 생성과 해제를 새 Promise API에 맞추며, `postinstall`에서 `patch-package --error-on-fail`로 적용합니다. 패치 실패 시 설치를 중단합니다. `npm ci` 후 단위 테스트에서 압축 생성, 로컬과 HTTP 설치, 손상된 압축 오류 및 재귀 파일 탐색을 확인합니다. 상위 패키지가 호환 수정을 포함하면 override와 패치를 함께 제거할 수 있습니다.
+
+
+## 아이콘
+
+화면은 `lucide-vue-next`의 필요한 아이콘을 직접 명시적으로 가져오며 별도의 아이콘 래퍼를 사용하지 않습니다. 아이콘의 선 두께는 1.75이며 장식 SVG는 스크린 리더에서 제외합니다. 브랜드 로고와 파비콘은 기존 자산을 유지합니다.
+
+출처는 플레이 가이드의 Lucide 링크와 라이선스 전문 링크에서 확인할 수 있습니다. 배포 파일에는 패키지의 ISC 라이선스와 Feather 유래 아이콘의 MIT 고지를 `public/licenses/lucide.txt`로 포함합니다.

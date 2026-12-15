@@ -3,7 +3,7 @@
         <a class="skip-link" href="#main">본문으로 건너뛰기</a>
         <aside class="sidebar" aria-label="앱 메뉴">
             <a class="sidebar__brand" href="#main" aria-label="Flight Scheduler 메인" @click="currentPage = 'scheduler'">
-                <AppIcon name="plane" />
+                <Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </a>
             <span class="sidebar__divider" />
             <button
@@ -13,7 +13,7 @@
                 title="운항 스케줄"
                 @click="scrollTimeline"
             >
-                <AppIcon name="calendar" />
+                <CalendarDays :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </button>
             <button
                 class="sidebar__item"
@@ -22,7 +22,7 @@
                 title="항공사별 운항 편명"
                 @click="currentPage = 'flights'"
             >
-                <AppIcon name="grid" />
+                <LayoutGrid :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </button>
             <button
                 class="sidebar__item"
@@ -30,7 +30,7 @@
                 title="시나리오와 난이도"
                 @click="openDialog('levels')"
             >
-                <AppIcon name="settings" />
+                <SlidersHorizontal :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </button>
             <button
                 class="sidebar__item"
@@ -38,7 +38,7 @@
                 title="데이터 출처와 검증 범위"
                 @click="openDialog('sources')"
             >
-                <AppIcon name="folder" />
+                <FolderOpen :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </button>
             <button
                 class="sidebar__item sidebar__item--bottom"
@@ -46,7 +46,7 @@
                 title="게임 도움말"
                 @click="openDialog('help')"
             >
-                <AppIcon name="help" />
+                <CircleHelp :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
             </button>
         </aside>
 
@@ -61,7 +61,7 @@
                     <AppThemeSelect />
                     <span class="topbar__local">브라우저 로컬 플레이</span>
                     <button class="button button--quiet" aria-label="플레이 가이드" @click="openDialog('help')">
-                        <AppIcon name="help" />
+                        <CircleHelp :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                         <span class="topbar__help-label">플레이 가이드</span>
                     </button>
                 </div>
@@ -98,7 +98,7 @@
                 </button>
                 <section class="metrics" aria-label="운영 요약">
                     <article class="metric">
-                        <div class="metric__icon"><AppIcon name="check" /></div>
+                        <div class="metric__icon"><Check :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></div>
                         <div>
                             <span class="metric__label">배정 운항편</span>
                             <strong>
@@ -109,7 +109,7 @@
                     </article>
                     <article class="metric">
                         <div class="metric__icon" :class="{ 'metric__icon--error': conflicts.length }">
-                            <AppIcon name="warning" />
+                            <TriangleAlert :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                         </div>
                         <div>
                             <span class="metric__label">운영 충돌</span>
@@ -120,7 +120,7 @@
                         </div>
                     </article>
                     <article class="metric">
-                        <div class="metric__icon"><AppIcon name="plane" /></div>
+                        <div class="metric__icon"><Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></div>
                         <div>
                             <span class="metric__label">사용 기체</span>
                             <strong>
@@ -130,7 +130,7 @@
                         </div>
                     </article>
                     <article class="metric metric--score">
-                        <div class="metric__icon"><AppIcon name="chart" /></div>
+                        <div class="metric__icon"><ChartNoAxesColumn :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></div>
                         <div>
                             <span class="metric__label">운영 점수</span>
                             <strong>
@@ -146,18 +146,18 @@
                         {{ selected?.outbound.number || '편 선택' }} 상세
                     </button>
                             <button class="button" @click="save">
-                                <AppIcon name="save" />
+                                <Save :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 로컬 저장
                             </button>
                             <button v-if="dataset.pending" class="button" @click="selected?.single && assignedPlane(selected.id) ? requestFerryAfter() : openFerry()">페리 비행 추가</button>
                     <details class="scheduler-tools__more" @click="closeToolsAfterAction"><summary class="button">더 보기</summary><div class="actionbar">
                         <div class="actionbar__group">
                             <button class="button" :disabled="!undoStack.length" @click="undo">
-                                <AppIcon name="undo" />
+                                <Undo2 :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 되돌리기
                             </button>
                             <button class="button" :disabled="!redoStack.length" @click="redo">
-                                <AppIcon name="redo" />
+                                <Redo2 :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 다시 실행
                             </button>
                             <span class="actionbar__divider" />
@@ -166,21 +166,21 @@
                                 :disabled="!assignments.length"
                                 @click="commit([])"
                             >
-                                <AppIcon name="reset" />
+                                <RotateCcw :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 전체 배정 해제
                             </button>
                         </div>
                         <div class="actionbar__group">
                             <button class="button" @click="load">
-                                <AppIcon name="folder" />
+                                <FolderOpen :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 로컬 불러오기
                             </button>
                             <button class="button" @click="saveCsv">
-                                <AppIcon name="save" />
+                                <Save :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 CSV 저장
                             </button>
                             <button class="button" @click="csvInput?.click()">
-                                <AppIcon name="folder" />
+                                <FolderOpen :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 CSV 불러오기
                             </button>
                             <input
@@ -192,11 +192,11 @@
                             >
                             <button v-if="dataset.pending" class="button" @click="openFerry">수동 페리 계획</button>
                             <button v-if="dataset.kind !== 'fiction'" class="button" @click="showAnswer">
-                                <AppIcon name="grid" />
+                                <LayoutGrid :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 정답 보기
                             </button>
                             <button class="button button--primary" @click="showResults">
-                                <AppIcon name="check" />
+                                <Check :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 운항 검증
                             </button>
                         </div>
@@ -232,7 +232,7 @@
                     </div>
                     <div class="timeline-hint">
                         <span>
-                            <AppIcon name="info" />
+                            <Info :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                             블록을 기체 행으로 드래그하거나, 선택 후 상세에서 배정하세요. 출발 시각은
                             고정됩니다.
                         </span>
@@ -311,7 +311,7 @@
                                 @drop.prevent="drop($event, plane.id)"
                             >
                                 <div class="timeline__aircraft">
-                                    <span class="timeline__aircraft-icon"><AppIcon name="plane" /></span>
+                                    <span class="timeline__aircraft-icon"><Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></span>
                                     <div>
                                         <strong>{{ plane.id }}</strong>
                                         <small v-if="plane.model || dataset.airlineCode === 'YP'">{{ plane.model || 'B787-9' }}</small>
@@ -428,7 +428,7 @@ v-if="!nextLeg || outgoingFerry" class="button button--primary"
                     </template>
                 </dialog>
                 <button class="button button--primary rotation-picker__trigger" aria-haspopup="dialog" @click="openPicker">
-                    <AppIcon name="box" /> 운항 카드 선택
+                    <Package :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /> 운항 카드 선택
                 </button>
                 <dialog ref="picker" class="rotation-picker" :class="{ 'rotation-picker--dragging': pickerDragging }" aria-labelledby="picker-title" @close="pickerVisible = picker.open" @click.self="picker.close()">
                     <div class="rotation-picker__body">
@@ -492,7 +492,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         <div class="panel-heading">
                             <div>
                                 <h2 id="tray-title">
-                                    <AppIcon name="box" />
+                                    <Package :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                     미배정 운항편
                                     <span class="count-badge">{{ unassigned.length }}</span>
                                 </h2>
@@ -538,7 +538,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                 </label>
                             </div>
                             <div v-if="!filteredUnassigned.length" class="empty-state">
-                                <AppIcon :name="unassigned.length ? 'box' : 'check'" />
+                                <component :is="unassigned.length ? Package : Check" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 <strong>
                                     {{
                                         unassigned.length
@@ -567,7 +567,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                     {{ selected.outbound.from }}
                                 </span>
                                 <div>
-                                    <AppIcon name="plane" />
+                                    <Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                     <small>{{ selected.single ? '편도' : '왕복' }}</small>
                                 </div>
                                 <span>
@@ -654,7 +654,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                             </button>
                         </template>
                         <div v-else class="empty-state">
-                            <AppIcon name="plane" />
+                            <Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                             <strong>운항편을 선택하세요.</strong>
                             <span>타임라인과 보관함에서 상세를 볼 수 있습니다.</span>
                         </div>
@@ -663,7 +663,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         <div class="panel-heading">
                             <div>
                                 <h2 id="validation-title">
-                                    <AppIcon name="flag" />
+                                    <Flag :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                     운항 체크리스트
                                     <span class="count-badge">{{ result.issues.length }}</span>
                                 </h2>
@@ -673,7 +673,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         </div>
                         <ul v-if="result.issues.length" class="issue-list">
                             <li v-for="(issue, i) in result.issues" :key="`${issue.code}-${i}`">
-                                <AppIcon :name="issue.code === 'unassigned' ? 'box' : 'warning'" />
+                                <component :is="issue.code === 'unassigned' ? Package : TriangleAlert" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 <button
                                     v-if="issue.blockId"
                                     @click="
@@ -690,7 +690,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                             </li>
                         </ul>
                         <div v-else class="validation__success">
-                            <AppIcon name="check" />
+                            <Check :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                             모든 필수 검사를 통과했습니다. 운영 결과를 확인하세요.
                         </div>
                     </section>
@@ -701,9 +701,9 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                     <button class="text-button" @click="newPlay">새 플레이 시작</button>
                 </footer>
                 <div v-if="notice" class="notice" role="status">
-                    <AppIcon name="info" />
+                    <Info :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                     {{ notice }}
-                    <button aria-label="안내 닫기" @click="notice = ''"><AppIcon name="close" /></button>
+                    <button aria-label="안내 닫기" @click="notice = ''"><X :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></button>
                 </div>
                 <div v-if="storageError" class="storage-error" role="alert">
                     <span>{{ storageError }}</span>
@@ -826,7 +826,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                     </h2>
                 </div>
                 <button class="button button--icon" aria-label="대화상자 닫기" @click="dialog.close()">
-                    <AppIcon name="close" />
+                    <X :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                 </button>
             </div>
             <template v-if="dialogType === 'results'">
@@ -834,7 +834,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                     <h3 class="result-card__heading">{{ dataset.airlineName }} 운영 결과 / {{ scheduleSnapshot.weekLabel }}</h3>
                     <div class="result-hero" :class="{ 'result-hero--clear': result.cleared }">
                         <span class="result-hero__icon">
-                            <AppIcon :name="result.cleared ? 'check' : 'chart'" />
+                            <component :is="result.cleared ? Check : ChartNoAxesColumn" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                         </span>
                         <div>
                             <h3>
@@ -1030,6 +1030,12 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         </p>
                     </li>
                 </ol>
+                <p class="modal__note">
+                    아이콘 출처:
+                    <a href="https://lucide.dev" target="_blank" rel="noreferrer">Lucide Icons</a>.
+                    Lucide Contributors의 ISC 라이선스와 Feather에서 유래한 일부 아이콘의 MIT 라이선스가 적용됩니다.
+                    <a :href="`${appBase}licenses/lucide.txt`" target="_blank" rel="noreferrer">라이선스 전문</a>
+                </p>
             </template>
             <div class="modal__footer">
                 <button class="button button--primary" @click="dialog.close()">
@@ -1043,6 +1049,11 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
 <script setup lang="ts">
 import type { Assignment, Block, Ferry } from '~/types/scheduler';
 import { toBlob } from 'html-to-image';
+import {
+    Plane, LayoutGrid, CalendarDays, Undo2, Redo2, Save, FolderOpen, Check,
+    TriangleAlert, Package, ChartNoAxesColumn, Info, X, RotateCcw,
+    Flag, SlidersHorizontal, CircleHelp,
+} from 'lucide-vue-next';
 import { airports, sources, scheduleSnapshot } from '~/data/schedules';
 import weeklyAnswers from '~/data/weekly-answers.json';
 import { dayLabel, getRouteCatalog } from '~/data/weeklyNetwork';
@@ -1059,6 +1070,7 @@ import {
     HOUR,
 } from '~/utils/game';
 
+const appBase = useRuntimeConfig().app.baseURL;
 const scheduleDateLabel = new Intl.DateTimeFormat('ko-KR', {
     dateStyle: 'long', timeZone: 'Asia/Seoul',
 }).format(Date.parse(`${scheduleSnapshot.checkedAt}T00:00:00+09:00`));
