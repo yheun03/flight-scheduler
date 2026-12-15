@@ -275,6 +275,7 @@
                     >
                         <div
                             class="timeline"
+                            :style="{ '--timeline-days': days.length }"
                         >
                             <div class="timeline__header">
                                 <div class="timeline__corner">
@@ -286,17 +287,11 @@
                                         v-for="day in days"
                                         :key="day.index"
                                         class="timeline__date"
-                                        :class="{ 'timeline__date--weekend': day.index > 4 }"
+                                        :class="{ 'timeline__date--weekend': day.index % 7 > 4 }"
                                     >
                                         <span>
                                             {{ day.label }}
-                                            <small
-                                                v-if="
-                                                    dataset.kind === 'partial' && ![4, 5].includes(day.index)
-                                                "
-                                            >
-                                                자료 미확보
-                                            </small>
+                                            <small v-if="day.start >= dataset.weekEnd">다음 주</small>
                                         </span>
                                         <div class="timeline__hours">
                                             <span v-for="hour in ['00', '06', '12', '18']" :key="hour">
@@ -408,7 +403,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                             주간 반복 검사
                         </label>
                         <span v-else class="timeline-footer__note">
-                            빈 날짜는 미운항을 의미하지 않습니다.
+                            날짜를 넘기는 운항편은 도착 후 준비가 끝날 때까지 이어집니다.
                         </span>
                     </div>
                 </section>
@@ -1036,6 +1031,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         <p>
                             상세의 배정 기체 메뉴를 사용하거나 블록 전체를 기체 행으로 드래그합니다. 시각은
                             바뀌지 않으며 주간 시간표의 각 편도편을 개별 배정합니다.
+                            일요일 출발편이 월요일에 도착하면 월요일 칸이 자동으로 추가되고 운항 블록이 도착 후 준비 완료까지 이어집니다.
                         </p>
                     </li>
                     <li>
@@ -1273,17 +1269,30 @@ const pickerBlocks = computed(() => {
     });
 });
 const selected = computed(() => blocks.value.find((b) => b.id === selectedId.value));
+const rangeStart = computed(() => dataset.value.weekStart);
+// Include arrival and preparation on the following day without duplicating the flight.
+const rangeEnd = computed(() => {
+    const lastEnd = Math.max(
+        dataset.value.weekEnd,
+        ...blocks.value.map((block) => block.end),
+        ...dataset.value.maintenance.map((maintenance) => maintenance.end),
+        ...ferryOptions.value.filter((ferry) => ferry.active).map((ferry) => ferry.end),
+    );
+    return rangeStart.value + Math.ceil((lastEnd - rangeStart.value) / (24 * HOUR)) * 24 * HOUR;
+});
 const days = computed(() =>
-    Array.from({ length: 7 }, (_, index) => ({
-        index,
-        start: dataset.value.weekStart + index * 24 * HOUR,
-        label: ['월', '화', '수', '목', '금', '토', '일'][index],
-    })),
+    Array.from({ length: (rangeEnd.value - rangeStart.value) / (24 * HOUR) }, (_, index) => {
+        const start = rangeStart.value + index * 24 * HOUR;
+        return {
+            index, start,
+            label: new Intl.DateTimeFormat('ko-KR', {
+                month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Seoul',
+            }).format(start),
+        };
+    }),
 );
 const answerShown = ref(false);
 watch(dataset, () => { answerShown.value = false; });
-const rangeStart = computed(() => dataset.value.weekStart);
-const rangeEnd = computed(() => dataset.value.weekEnd);
 const formatDate = (value: number) =>
     new Intl.DateTimeFormat('ko-KR', {
         month: '2-digit',

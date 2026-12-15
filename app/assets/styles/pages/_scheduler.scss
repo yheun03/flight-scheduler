@@ -665,7 +665,7 @@ h1 {
 }
 .timeline {
     width: 100%;
-    min-width: 1800px;
+    min-width: calc(1800px / 7 * var(--timeline-days, 7));
     position: relative;
 }
 .timeline__header {
@@ -795,8 +795,8 @@ h1 {
         linear-gradient(to right, transparent calc(100% - 1px), var(--color-surface-strong) calc(100% - 1px)),
         linear-gradient(to right, transparent calc(100% - 1px), var(--color-surface-strong) calc(100% - 1px));
     background-size:
-        calc(100% / 28) 100%,
-        calc(100% / 84) 100%;
+        calc(100% / (var(--timeline-days, 7) * 4)) 100%,
+        calc(100% / (var(--timeline-days, 7) * 12)) 100%;
 }
 .timeline__row--drop .timeline__track {
     background-color: var(--color-surface-strong) !important;
