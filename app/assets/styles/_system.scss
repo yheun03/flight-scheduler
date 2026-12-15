@@ -133,11 +133,6 @@ select {
 .sidebar__item--active::before {
     background: var(--brand-dot-color);
 }
-.sidebar__avatar {
-    background: transparent;
-    color: var(--color-text-inverse);
-    border-color: var(--color-border-inverse);
-}
 .sidebar__brand::after {
     background: var(--brand-dot-color);
 }

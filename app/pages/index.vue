@@ -48,7 +48,6 @@
             >
                 <AppIcon name="help" />
             </button>
-            <span class="sidebar__avatar" title="로컬 플레이어">FS</span>
         </aside>
 
         <div class="scheduler__body">

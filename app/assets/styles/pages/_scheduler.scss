@@ -322,18 +322,6 @@ h2 {
 .sidebar__item--bottom {
     margin-top: auto;
 }
-.sidebar__avatar {
-    width: 34px;
-    height: 34px;
-    background: var(--color-text-muted);
-    border: 1px solid var(--color-text-muted);
-    border-radius: 50%;
-    color: $muted;
-    font-size: 0.875rem;
-    display: grid;
-    place-items: center;
-    margin-top: 10px;
-}
 .scheduler__body {
     min-width: 0;
     margin-left: 72px;
@@ -2234,7 +2222,7 @@ input { min-height: 44px; font-size: 1rem; }
 @media (max-width: 600px) {
     .sidebar { position: static; width: 100%; flex-direction: row; padding: 8px 12px; gap: 4px; overflow-x: auto; }
     .sidebar__brand { margin: 0 auto 0 0; flex-shrink: 0; }
-    .sidebar__divider, .sidebar__avatar, .sidebar__item--active::before { display: none; }
+    .sidebar__divider, .sidebar__item--active::before { display: none; }
     .sidebar__item { flex-shrink: 0; width: 44px; height: 44px; }
     .sidebar__item--bottom { margin: 0; }
     .scheduler__body { margin-left: 0; }
