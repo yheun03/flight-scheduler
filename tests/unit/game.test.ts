@@ -44,9 +44,9 @@ test('8개 필수 왕복을 6대에 배정하면 오류 없이 80점 이상 클�
     assert.ok(result.score >= 80);
     assert.ok(result.cleared);
 });
-test('에어프레미아 주간 스냅샷의 왕복 연결과 배정이 유효하다', () => {
+test('에어프레미아 주간 스냅샷의 편도 운항과 배정이 유효하다', () => {
     assert.ok(airPremia.rotations.length > 0);
-    assert.equal(airPremia.flights.length, airPremia.rotations.length * 2);
+    assert.equal(airPremia.flights.length, airPremia.rotations.length);
     assert.deepEqual(validate(airPremia, solveSchedule(airPremia)), []);
 });
 test('첫 왕복의 출발 공항은 기체마다 고정하지 않는다', () => {

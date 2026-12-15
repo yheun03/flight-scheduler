@@ -1,5 +1,5 @@
 import type { Airport, Airline, Route, WeekdayKey } from '../types/scheduler';
-import routeCsv from './network-routes-202611.csv?raw';
+import routeCsv from './network-routes-202612.csv?raw';
 import airportData from './network-airports.json' with { type: 'json' };
 
 const airports: Record<string, Airport> = airportData;
@@ -35,8 +35,8 @@ export function getRouteCatalog(airline: Airline) {
     for (const route of routes.values()) {
         const days = weekdays.filter((day) => route.days.has(day));
         route.pattern = days.length === 7 ? '매일' : days.length
-            ? '확인된 운항일 ' + dayLabel(days)
-            : '기준 주간 요일 미확인';
+            ? '운항일 ' + dayLabel(days)
+            : '운항일 미등록';
     }
     return [...routes.values()].sort((a, b) => a.key.localeCompare(b.key));
 }

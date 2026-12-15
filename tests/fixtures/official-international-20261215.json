@@ -1,0 +1,487 @@
+{
+    "checkedAt": "2026-12-15",
+    "weekStartDate": "2026-12-14",
+    "weekEndDate": "2026-12-20",
+    "premiaPdf": {
+        "fileName": "[2612] 2026년 12월 에어프레미아 운항스케줄.pdf",
+        "sha256": "42570123373b499225b0674c531eb84b1a3ddfc3ed56c414fa1eb417f8882097",
+        "pages": [
+            1,
+            2
+        ],
+        "transcribedPage": 2
+    },
+    "parataEvidence": {
+        "baseNotice": "https://www.hanjinsabre.com/Airlinemain/BoardView/?BID=89310&CDA=&TAB=3",
+        "changeNotice": "https://www.hanjinsabre.com/Airlinemain/BoardView/?BID=90008&CDA=WE&TAB=3",
+        "screenshots": [
+            "codex-clipboard-73080347-2bdb-474d-b5b0-fadb9b5731fa.png",
+            "codex-clipboard-8bfbeffa-2db6-4fd5-8d07-9d2f9ec21c5e.png"
+        ],
+        "note": "동계 공지의 WE202 23:00/05:20+1과 WE854 도착 07:40은 최신 공식 조회 캡처의 22:35/05:00+1과 08:05로 대체했습니다. CXR 귀국편은 현지 출발일로 하루 옮겨 전사했습니다."
+    },
+    "rows": [
+        {
+            "airline": "YP",
+            "number": "YP101",
+            "origin": "ICN",
+            "destination": "LAX",
+            "departure": "13:20",
+            "arrival": "07:20",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP102",
+            "origin": "LAX",
+            "destination": "ICN",
+            "departure": "09:50",
+            "arrival": "16:20+1",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP103",
+            "origin": "ICN",
+            "destination": "LAX",
+            "departure": "22:20",
+            "arrival": "16:20",
+            "days": "35",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP104",
+            "origin": "LAX",
+            "destination": "ICN",
+            "departure": "22:30",
+            "arrival": "04:50+2",
+            "days": "35",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP111",
+            "origin": "ICN",
+            "destination": "SFO",
+            "departure": "19:45",
+            "arrival": "13:20",
+            "days": "13567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP112",
+            "origin": "SFO",
+            "destination": "ICN",
+            "departure": "15:20",
+            "arrival": "21:20+1",
+            "days": "13567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP131",
+            "origin": "ICN",
+            "destination": "EWR",
+            "departure": "21:40",
+            "arrival": "21:15",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP132",
+            "origin": "EWR",
+            "destination": "ICN",
+            "departure": "23:15",
+            "arrival": "04:55+2",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP135",
+            "origin": "ICN",
+            "destination": "IAD",
+            "departure": "21:05",
+            "arrival": "20:35",
+            "days": "1357",
+            "sourceId": "premia-cargo-december",
+            "excludedDates": [
+                "2026-12-06"
+            ]
+        },
+        {
+            "airline": "YP",
+            "number": "YP136",
+            "origin": "IAD",
+            "destination": "ICN",
+            "departure": "23:35",
+            "arrival": "05:25+2",
+            "days": "1357",
+            "sourceId": "premia-cargo-december",
+            "excludedDates": [
+                "2026-12-06"
+            ]
+        },
+        {
+            "airline": "YP",
+            "number": "YP151",
+            "origin": "ICN",
+            "destination": "HNL",
+            "departure": "22:50",
+            "arrival": "11:50",
+            "days": "1357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP152",
+            "origin": "HNL",
+            "destination": "ICN",
+            "departure": "14:20",
+            "arrival": "20:10+1",
+            "days": "1357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP731",
+            "origin": "ICN",
+            "destination": "NRT",
+            "departure": "08:45",
+            "arrival": "11:20",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP732",
+            "origin": "NRT",
+            "destination": "ICN",
+            "departure": "12:30",
+            "arrival": "15:20",
+            "days": "1234567",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP751",
+            "origin": "ICN",
+            "destination": "CTS",
+            "departure": "09:40",
+            "arrival": "12:20",
+            "days": "3467",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP752",
+            "origin": "CTS",
+            "destination": "ICN",
+            "departure": "13:45",
+            "arrival": "17:15",
+            "days": "3467",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP601",
+            "origin": "ICN",
+            "destination": "BKK",
+            "departure": "17:15",
+            "arrival": "21:25",
+            "days": "12457",
+            "sourceId": "premia-cargo-december",
+            "excludedDates": [
+                "2026-12-01",
+                "2026-12-14"
+            ]
+        },
+        {
+            "airline": "YP",
+            "number": "YP602",
+            "origin": "BKK",
+            "destination": "ICN",
+            "departure": "22:55",
+            "arrival": "06:15+1",
+            "days": "12457",
+            "sourceId": "premia-cargo-december",
+            "excludedDates": [
+                "2026-12-01",
+                "2026-12-14"
+            ]
+        },
+        {
+            "airline": "YP",
+            "number": "YP651",
+            "origin": "ICN",
+            "destination": "SGN",
+            "departure": "19:20",
+            "arrival": "23:00",
+            "days": "13467",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP652",
+            "origin": "SGN",
+            "destination": "ICN",
+            "departure": "00:30",
+            "arrival": "07:40",
+            "days": "12457",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP801",
+            "origin": "ICN",
+            "destination": "HKG",
+            "departure": "09:15",
+            "arrival": "12:05",
+            "days": "12357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP802",
+            "origin": "HKG",
+            "destination": "ICN",
+            "departure": "13:40",
+            "arrival": "18:20",
+            "days": "12357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP823",
+            "origin": "ICN",
+            "destination": "NGB",
+            "departure": "10:00",
+            "arrival": "11:30",
+            "days": "357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "YP",
+            "number": "YP824",
+            "origin": "NGB",
+            "destination": "ICN",
+            "departure": "13:00",
+            "arrival": "16:35",
+            "days": "357",
+            "sourceId": "premia-cargo-december"
+        },
+        {
+            "airline": "WE",
+            "number": "WE501",
+            "origin": "ICN",
+            "destination": "NRT",
+            "departure": "09:50",
+            "arrival": "12:05",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE502",
+            "origin": "NRT",
+            "destination": "ICN",
+            "departure": "13:25",
+            "arrival": "16:15",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE503",
+            "origin": "ICN",
+            "destination": "NRT",
+            "departure": "11:20",
+            "arrival": "13:40",
+            "days": "13567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE504",
+            "origin": "NRT",
+            "destination": "ICN",
+            "departure": "15:05",
+            "arrival": "18:00",
+            "days": "13567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE511",
+            "origin": "ICN",
+            "destination": "KIX",
+            "departure": "08:55",
+            "arrival": "10:45",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE512",
+            "origin": "KIX",
+            "destination": "ICN",
+            "departure": "11:45",
+            "arrival": "13:45",
+            "days": "1234567",
+            "sourceId": "parata-winter",
+            "overrides": {
+                "2026-12-17": {
+                    "departure": "12:05",
+                    "arrival": "14:05",
+                    "sourceId": "parata-december-change"
+                }
+            }
+        },
+        {
+            "airline": "WE",
+            "number": "WE513",
+            "origin": "ICN",
+            "destination": "KIX",
+            "departure": "14:45",
+            "arrival": "16:35",
+            "days": "1234567",
+            "sourceId": "parata-winter",
+            "overrides": {
+                "2026-12-17": {
+                    "departure": "15:25",
+                    "arrival": "17:15",
+                    "sourceId": "parata-december-change"
+                }
+            }
+        },
+        {
+            "airline": "WE",
+            "number": "WE514",
+            "origin": "KIX",
+            "destination": "ICN",
+            "departure": "17:35",
+            "arrival": "19:35",
+            "days": "1234567",
+            "sourceId": "parata-winter",
+            "overrides": {
+                "2026-12-17": {
+                    "departure": "18:35",
+                    "arrival": "20:35",
+                    "sourceId": "parata-december-change"
+                }
+            }
+        },
+        {
+            "airline": "WE",
+            "number": "WE531",
+            "origin": "ICN",
+            "destination": "CTS",
+            "departure": "10:05",
+            "arrival": "12:45",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE532",
+            "origin": "CTS",
+            "destination": "ICN",
+            "departure": "14:05",
+            "arrival": "17:30",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE201",
+            "origin": "ICN",
+            "destination": "DAD",
+            "departure": "18:15",
+            "arrival": "21:15",
+            "days": "1234567",
+            "sourceId": "parata-official-dad-szx-20261215"
+        },
+        {
+            "airline": "WE",
+            "number": "WE202",
+            "origin": "DAD",
+            "destination": "ICN",
+            "departure": "22:35",
+            "arrival": "05:00+1",
+            "days": "1234567",
+            "sourceId": "parata-official-dad-szx-20261215"
+        },
+        {
+            "airline": "WE",
+            "number": "WE205",
+            "origin": "ICN",
+            "destination": "CXR",
+            "departure": "20:35",
+            "arrival": "00:10+1",
+            "days": "3467",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE206",
+            "origin": "CXR",
+            "destination": "ICN",
+            "departure": "01:10",
+            "arrival": "07:55",
+            "days": "1457",
+            "sourceId": "parata-winter",
+            "overrides": {
+                "2026-12-17": {
+                    "departure": "01:30",
+                    "arrival": "08:15",
+                    "sourceId": "parata-december-change"
+                }
+            }
+        },
+        {
+            "airline": "WE",
+            "number": "WE271",
+            "origin": "ICN",
+            "destination": "HAN",
+            "departure": "19:15",
+            "arrival": "22:20",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE272",
+            "origin": "HAN",
+            "destination": "ICN",
+            "departure": "23:40",
+            "arrival": "05:50+1",
+            "days": "1234567",
+            "sourceId": "parata-winter"
+        },
+        {
+            "airline": "WE",
+            "number": "WE853",
+            "origin": "ICN",
+            "destination": "SZX",
+            "departure": "23:10",
+            "arrival": "02:00+1",
+            "days": "1245",
+            "sourceId": "parata-official-dad-szx-20261215"
+        },
+        {
+            "airline": "WE",
+            "number": "WE854",
+            "origin": "SZX",
+            "destination": "ICN",
+            "departure": "03:30",
+            "arrival": "08:05",
+            "days": "2356",
+            "sourceId": "parata-official-dad-szx-20261215"
+        }
+    ]
+}

@@ -195,16 +195,20 @@ export function solveSchedule(dataset: Dataset, current: Assignment[] = []): Ass
     function consider(plan: Assignment[]) {
         const candidate = evaluate(dataset, plan);
         if (candidate.completed !== candidate.total) return;
+        const ferries = candidate.loads.reduce((sum, load) => sum + load.ferryCount, 0);
+        const bestFerries = result.loads.reduce((sum, load) => sum + load.ferryCount, 0);
         if (candidate.issues.length < result.issues.length ||
-            (candidate.issues.length === result.issues.length && (candidate.score > result.score ||
-            (candidate.score === result.score && candidate.totalCost < result.totalCost)))) {
+            (candidate.issues.length === result.issues.length && (Number(candidate.cleared) > Number(result.cleared) ||
+            (candidate.cleared === result.cleared && (ferries < bestFerries ||
+            (ferries === bestFerries && (candidate.score > result.score ||
+            (candidate.score === result.score && candidate.totalCost < result.totalCost)))))))) {
             best = plan;
             result = candidate;
         }
     }
     consider(distributeEarlyFlights(dataset, first));
     for (let attempt = 1; attempt <= 512; attempt++) {
-        if (attempt > 24 && !result.issues.length) break;
+        if (attempt > 24 && result.cleared && result.loads.every((load) => !load.ferryCount)) break;
         const plan = planSchedule(dataset, attempt);
         consider(plan);
         const balanced = distributeEarlyFlights(dataset, plan);

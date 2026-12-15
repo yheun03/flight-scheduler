@@ -125,6 +125,8 @@ export interface Save {
     savedAt: string;
 }
 export interface ScheduleRow {
+    source_ids?: string;
+    note?: string;
     flight_number: string;
     origin_code: string;
     destination_code: string;

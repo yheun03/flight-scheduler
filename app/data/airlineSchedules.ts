@@ -10,6 +10,7 @@ function parseCsv(csv: string): ScheduleRow[] {
         const schedule = Object.fromEntries(
             line.split(',').map((value, index) => [keys[index] || '', value]),
         ) as unknown as ScheduleRow;
+        schedule.sources = schedule.source_ids?.split('|') || [];
         schedule.weekly_frequency = (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as WeekdayKey[]).reduce(
             (count, day) => count + Number(schedule[day] || 0),
             0,
