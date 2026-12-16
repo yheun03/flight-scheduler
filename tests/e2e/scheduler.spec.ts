@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }, testInfo) => {
     await page.addInitScript(() => {
         const today = new Date();
         try {
-            localStorage.setItem('flight-guide-last-visit', `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`);
+            localStorage.setItem('flight-guide-hidden-date', `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`);
         } catch {
             // Storage availability is covered separately.
         }
@@ -328,7 +328,7 @@ test('aircraft and checklist headings stay on one line', async ({ page }) => {
     }
 });
 
-test('guide opens once per local calendar day and remains available manually', { tag: '@guide' }, async ({ page }) => {
+test('guide opens on every visit and remains available manually', { tag: '@guide' }, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-16T12:00:00'));
     await page.goto('/');
     const guide = page.getByRole('dialog', { name: '플레이 가이드', exact: true });
@@ -336,7 +336,8 @@ test('guide opens once per local calendar day and remains available manually', {
     await guide.getByRole('button', { name: '확인', exact: true }).click();
     await page.reload();
     await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
-    await expect(guide).not.toBeVisible();
+    await expect(guide).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.clock.setFixedTime(new Date('2026-12-17T00:01:00'));
     await page.reload();
     await expect(guide).toBeVisible();
@@ -345,24 +346,33 @@ test('guide opens once per local calendar day and remains available manually', {
     await expect(guide).toBeVisible();
 });
 
-test('guide suppression expires after 30 days without blocking manual help', { tag: '@guide' }, async ({ page }) => {
-    const start = new Date('2026-12-16T12:00:00').getTime();
-    await page.clock.setFixedTime(new Date(start));
+test('guide suppression expires at local midnight without blocking manual help', { tag: '@guide' }, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-16T12:00:00'));
     await page.goto('/');
     const guide = page.getByRole('dialog', { name: '플레이 가이드', exact: true });
-    await guide.getByRole('checkbox', { name: '30일 동안 보지 않기', exact: true }).check();
+    await guide.getByRole('checkbox', { name: '오늘 하루 보지 않기', exact: true }).check();
     await expect(guide).toBeVisible();
     await guide.getByRole('button', { name: '확인', exact: true }).click();
-    await page.clock.setFixedTime(new Date(start + 29 * 86400000));
+    await page.clock.setFixedTime(new Date('2026-12-16T23:59:59'));
     await page.reload();
     await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
     await expect(guide).not.toBeVisible();
     await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
     await expect(guide).toBeVisible();
     await guide.getByRole('button', { name: '확인', exact: true }).click();
-    await page.clock.setFixedTime(new Date(start + 30 * 86400000));
+    await page.clock.setFixedTime(new Date('2026-12-17T00:00:00'));
     await page.reload();
     await expect(guide).toBeVisible();
+});
+
+test('legacy guide visit and 30-day suppression do not hide the guide', { tag: '@guide' }, async ({ page }) => {
+    await page.addInitScript(() => {
+        const today = new Date();
+        localStorage.setItem('flight-guide-last-visit', `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`);
+        localStorage.setItem('flight-guide-hidden-until', String(Date.now() + 30 * 86400000));
+    });
+    await page.goto('/');
+    await expect(page.getByRole('dialog', { name: '플레이 가이드', exact: true })).toBeVisible();
 });
 
 for (const width of [360, 1280]) {
@@ -377,11 +387,11 @@ for (const width of [360, 1280]) {
         const headerBefore = await header.boundingBox();
         const footerBefore = await footer.boundingBox();
         const introBounds = await modal.locator('.modal__intro').boundingBox();
-        const checkboxBounds = await footer.getByRole('checkbox', { name: '30일 동안 보지 않기' }).boundingBox();
+        const checkboxBounds = await footer.getByRole('checkbox', { name: '오늘 하루 보지 않기' }).boundingBox();
         const inset = width <= 640 ? 12 : 24;
         expect(introBounds!.x - headerBefore!.x).toBe(inset);
         expect(checkboxBounds!.x - footerBefore!.x).toBe(inset);
-        await expect(footer.getByRole('checkbox', { name: '30일 동안 보지 않기' })).toBeInViewport();
+        await expect(footer.getByRole('checkbox', { name: '오늘 하루 보지 않기' })).toBeInViewport();
         await expect(footer.getByRole('button', { name: '확인', exact: true })).toBeInViewport();
         await body.evaluate(element => { element.scrollTop = element.scrollHeight; });
         expect(await body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
@@ -390,7 +400,7 @@ for (const width of [360, 1280]) {
         const bodyBounds = await body.boundingBox();
         expect(bodyBounds!.y).toBeGreaterThanOrEqual(headerBefore!.y + headerBefore!.height - 1);
         expect(bodyBounds!.y + bodyBounds!.height).toBeLessThanOrEqual(footerBefore!.y + 1);
-        await expect(footer.getByRole('checkbox', { name: '30일 동안 보지 않기' })).not.toBeChecked();
+        await expect(footer.getByRole('checkbox', { name: '오늘 하루 보지 않기' })).not.toBeChecked();
         await footer.getByRole('button', { name: '확인', exact: true }).click();
     });
 }

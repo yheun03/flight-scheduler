@@ -1067,7 +1067,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
             <div class="modal__footer">
                 <label v-if="dialogType === 'help'" class="modal__hide-guide">
                     <input v-model="hideGuide" type="checkbox" >
-                    <span>30일 동안 보지 않기</span>
+                    <span>오늘 하루 보지 않기</span>
                 </label>
                 <button class="button button--primary" @click="closeDialog">
                     {{ dialogType === 'results' ? '운항 계획 계속하기' : '확인' }}
@@ -1812,13 +1812,11 @@ function openDialog(type: string) {
     dialogType.value = type;
     if (!dialog.value.open) openSurface(dialog.value);
 }
-function showDailyGuide() {
+function showVisitGuide() {
     const today = new Date();
-    const visitDate = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    const todayDate = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
     try {
-        const hiddenUntil = Number(localStorage.getItem('flight-guide-hidden-until'));
-        if (hiddenUntil > today.getTime() || localStorage.getItem('flight-guide-last-visit') === visitDate) return;
-        localStorage.setItem('flight-guide-last-visit', visitDate);
+        if (localStorage.getItem('flight-guide-hidden-date') === todayDate) return;
     } catch {
         // Show the guide when the browser cannot remember previous visits.
     }
@@ -1828,7 +1826,8 @@ function saveGuidePreference() {
     if (dialogType.value !== 'help' || !hideGuide.value) return;
     hideGuide.value = false;
     try {
-        localStorage.setItem('flight-guide-hidden-until', String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+        const today = new Date();
+        localStorage.setItem('flight-guide-hidden-date', `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`);
     } catch {
         toast('브라우저 저장소를 사용할 수 없어 숨김 설정을 저장하지 못했습니다.');
     }
@@ -1905,8 +1904,7 @@ onMounted(() => {
     const url = new URL(window.location.href);
     if (import.meta.dev && url.searchParams.has('reset-guide')) {
         try {
-            localStorage.removeItem('flight-guide-last-visit');
-            localStorage.removeItem('flight-guide-hidden-until');
+            localStorage.removeItem('flight-guide-hidden-date');
         } catch {
             toast('브라우저 저장소를 사용할 수 없어 가이드 표시 기록을 초기화하지 못했습니다.');
         }
@@ -1935,7 +1933,7 @@ onMounted(() => {
     document.addEventListener('close', restoreDialogFocus, true);
     window.addEventListener('keydown', keydown);
     ready.value = true;
-    showDailyGuide();
+    showVisitGuide();
 });
 onBeforeUnmount(() => {
     ++imageVersion;
