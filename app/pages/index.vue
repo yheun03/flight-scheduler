@@ -50,7 +50,7 @@
             </button>
         </aside>
 
-        <div class="scheduler__body">
+        <div class="scheduler__body" :class="{ 'scheduler__body--planning': currentPage === 'scheduler' }">
             <header class="topbar">
                 <AppLogo @click="currentPage = 'scheduler'" />
                 <span class="topbar__separator">/</span>
@@ -59,11 +59,6 @@
                 </span>
                 <div class="topbar__right">
                     <AppThemeSelect />
-                    <span class="topbar__local">브라우저 로컬 플레이</span>
-                    <button class="button button--quiet" aria-label="플레이 가이드" @click="openDialog('help')">
-                        <CircleHelp :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                        <span class="topbar__help-label">플레이 가이드</span>
-                    </button>
                 </div>
             </header>
             <main v-if="currentPage === 'scheduler'" id="main" tabindex="-1" class="workspace">
@@ -73,7 +68,7 @@
                             {{ dataset.airlineName }} 로테이션 시뮬레이터
                         </h1>
                         <p>
-                            운항편을 선택하고 기체를 배정하세요. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
+                            에어프레미아와 파라타항공의 주간 운항표로 기체 배정을 연습하는 퍼즐입니다. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
                         </p>
                     </div>
                 </div>
@@ -145,17 +140,21 @@
                     <button class="button scheduler-tools__flight" :disabled="!selected" @click="selected && inspectFlight(selected.id)">
                         {{ selected?.outbound.number || '편 선택' }} 상세
                     </button>
-                            <button class="button" @click="save">
-                                <Save :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                                로컬 저장
-                            </button>
-                            <button v-if="dataset.pending" class="button" @click="selected?.single && assignedPlane(selected.id) ? requestFerryAfter() : openFerry()">페리 비행 추가</button>
+                    <button class="button" @click="save">
+                        <Save :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
+                        로컬 저장
+                    </button>
+                    <button v-if="dataset.pending" class="button" @click="selected?.single && assignedPlane(selected.id) ? requestFerryAfter() : openFerry()">페리 비행 추가</button>
+                    <button class="button" :disabled="!undoStack.length" @click="undo">
+                        <Undo2 :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
+                        되돌리기
+                    </button>
+                    <button class="button button--primary" @click="showResults">
+                        <Check :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
+                        운항 검증
+                    </button>
                     <details class="scheduler-tools__more" @click="closeToolsAfterAction"><summary class="button">더 보기</summary><div class="actionbar">
                         <div class="actionbar__group">
-                            <button class="button" :disabled="!undoStack.length" @click="undo">
-                                <Undo2 :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                                되돌리기
-                            </button>
                             <button class="button" :disabled="!redoStack.length" @click="redo">
                                 <Redo2 :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 다시 실행
@@ -195,10 +194,6 @@
                                 <LayoutGrid :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 정답 보기
                             </button>
-                            <button class="button button--primary" @click="showResults">
-                                <Check :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                                운항 검증
-                            </button>
                         </div>
                     </div></details>
                 </nav>
@@ -207,7 +202,7 @@
                         <div>
                             <h2 id="timeline-title">
                                 주간 운항 스케줄
-                                <span class="week-label">요일 ,  시각 기준</span>
+                                <span class="week-label">월요일부터 일요일까지</span>
                             </h2>
                         </div>
                         <div
@@ -226,7 +221,7 @@
                                             : '스케줄 조정 필요'
                                     }}
                                 </strong>
-                                <small>미배정 {{ unassigned.length }}편 ,  오류 {{ conflicts.length }}건</small>
+                                <small>미배정 {{ unassigned.length }}편, 오류 {{ conflicts.length }}건</small>
                             </span>
                         </div>
                     </div>
@@ -257,7 +252,7 @@
                         </span>
                         <span>
                             <small>배정 기체</small>
-                            {{ assignedPlane(selected.id) }}
+                            {{ aircraftLabel(assignedPlane(selected.id)) }}
                         </span>
                         <button v-if="selected.single" class="button" @click="requestFerryAfter">페리 비행 추가</button>
                         <small v-if="selected.single">{{ ferryAfterStatus }}</small>
@@ -312,8 +307,8 @@
                                 <div class="timeline__aircraft">
                                     <span class="timeline__aircraft-icon"><Plane :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /></span>
                                     <div>
-                                        <strong>{{ plane.id }}</strong>
-                                        <small v-if="plane.model || dataset.airlineCode === 'YP'">{{ plane.model || 'B787-9' }}</small>
+                                        <strong>{{ aircraftLabel(plane.id) }}</strong>
+                                        <small>{{ parataFleet[plane.id]?.model ?? plane.model }}</small>
                                         <small>
                                             <span>{{ loadFor(plane.id).count }}개 운항</span>
                                         </small>
@@ -405,74 +400,106 @@ v-for="f in ferriesByPlane.get(plane.id)"
                     </div>
                 </section>
 
-                <dialog ref="inspector" class="flight-inspector" aria-labelledby="inspector-title" @close="inspecting = false" @keydown.esc.stop="inspector.close()">
+                <dialog ref="inspector" class="modal modal--framed flight-inspector" aria-labelledby="inspector-title" @close="inspecting = false" @keydown.esc.stop="inspector.close()">
                     <template v-if="selected && inspecting">
-                        <header>
-                            <h2 id="inspector-title">{{ selected.outbound.number }} <small>{{ assignedPlane(selected.id) }}</small></h2>
-                            <button class="button" @click="inspector.close()">닫기</button>
+                        <header class="modal__header">
+                            <h2 id="inspector-title">{{ selected.outbound.number }} <small>{{ aircraftLabel(assignedPlane(selected.id)) }}</small></h2>
+                            <button class="button button--icon" aria-label="대화상자 닫기" @click="inspector.close()"><X :size="20" aria-hidden="true" /></button>
                         </header>
-                        <div v-for="leg in (selected.single ? [selected.outbound] : [selected.outbound, selected.inbound])" :key="leg.id" class="flight-inspector__leg">
-                            <strong>{{ (airports[leg.from]?.name || leg.from) }} ({{ leg.from }}) → {{ (airports[leg.to]?.name || leg.to) }} ({{ leg.to }})</strong>
-                            <span>출발 {{ formatDate(Date.parse(leg.scheduledDeparture)) }} → 도착 {{ formatDate(Date.parse(leg.scheduledArrival || '')) }} KST</span>
+                        <div class="modal__body">
+                            <div v-for="leg in (selected.single ? [selected.outbound] : [selected.outbound, selected.inbound])" :key="leg.id" class="flight-inspector__leg">
+                                <strong>{{ (airports[leg.from]?.name || leg.from) }} ({{ leg.from }}) → {{ (airports[leg.to]?.name || leg.to) }} ({{ leg.to }})</strong>
+                                <span>출발 {{ formatDate(Date.parse(leg.scheduledDeparture)) }} → 도착 {{ formatDate(Date.parse(leg.scheduledArrival || '')) }} KST</span>
+                            </div>
+                            <label class="flight-inspector__assign">
+                                배정 기체
+                                <select aria-label="상세창 배정 기체" :value="assignedPlane(selected.id) || ''" @change="assign(selected.id, ($event.target as HTMLSelectElement).value || null)">
+                                    <option value="">미배정 보관함</option>
+                                    <option v-for="plane in dataset.aircraft" :key="plane.id" :value="plane.id">{{ aircraftLabel(plane.id) }} {{ parataFleet[plane.id]?.model ?? plane.model }}</option>
+                                </select>
+                            </label>
+                            <div class="flight-inspector__status" :class="{ 'flight-inspector__status--error': selectedConflicts.length }" role="status">
+                                <template v-if="selectedConflicts.length">
+                                    <strong>이 기체의 운영 충돌 {{ selectedConflicts.length }}건</strong>
+                                    <ul><li v-for="(issue, index) in selectedConflicts" :key="index">{{ issueLabel(issue.message) }}</li></ul>
+                                    <span>기체 배정을 바꾸거나 연결 공항과 준비 시간을 확인하세요.</span>
+                                </template>
+                                <span v-else>{{ assignedPlane(selected.id) ? '이 기체의 운영 충돌이 없습니다.' : '기체를 선택하면 주간 스케줄에 등록됩니다.' }}</span>
+                            </div>
+                            <section v-if="selected.single && assignedPlane(selected.id)">
+                                <strong>같은 기체의 다음 편</strong>
+                                <p v-if="nextLeg">{{ nextLeg.outbound.number }} {{ nextLeg.outbound.from }} → {{ nextLeg.outbound.to }} {{ formatDate(nextLeg.start) }} KST</p>
+                                <p v-else>아직 배정된 다음 편이 없습니다.</p>
+                                <p v-if="outgoingFerry">{{ outgoingFerry.from }} → {{ outgoingFerry.to }} 페리 / {{ outgoingFerry.minutes }}분 / {{ number(ferryCost(dataset, outgoingFerry.minutes)) }} 크레딧</p>
+                                <p v-else-if="nextLeg">{{ nextLeg.outbound.from === selected.inbound.to ? '같은 공항에서 이어지는 운항입니다.' : '페리 자동 연결 불가. 준비 시간과 기존 일정을 확인하세요.' }}</p>
+                            </section>
                         </div>
-                        <section v-if="selected.single && assignedPlane(selected.id)">
-                            <strong>같은 기체의 다음 편</strong>
-                            <p v-if="nextLeg">{{ nextLeg.outbound.number }} {{ nextLeg.outbound.from }} → {{ nextLeg.outbound.to }} {{ formatDate(nextLeg.start) }} KST</p>
-                            <p v-else>아직 배정된 다음 편이 없습니다.</p>
-                            <p v-if="outgoingFerry">{{ outgoingFerry.from }} → {{ outgoingFerry.to }} 페리 / {{ outgoingFerry.minutes }}분 / {{ number(ferryCost(dataset, outgoingFerry.minutes)) }} 크레딧</p>
-                            <p v-else-if="nextLeg">{{ nextLeg.outbound.from === selected.inbound.to ? '같은 공항에서 이어지는 운항입니다.' : '페리 자동 연결 불가. 준비 시간과 기존 일정을 확인하세요.' }}</p>
+                        <footer class="modal__footer">
                             <button
-v-if="!nextLeg || outgoingFerry" class="button button--primary"
+                                v-if="selected.single && assignedPlane(selected.id) && (!nextLeg || outgoingFerry)" class="button button--primary"
                                 :disabled="outgoingFerry?.active || (!nextLeg && !!ferryAfterStatus)" @click="requestFerryAfter">
                                 {{ outgoingFerry?.active ? '페리 연결됨' : nextLeg ? '페리 추가' : ferryAfterStatus ? '다음 편 배정 대기 중' : '다음 편 배정 시 페리 연결' }}
                             </button>
-                        </section>
+                            <button class="button" @click="inspector.close()">닫기</button>
+                        </footer>
                     </template>
                 </dialog>
                 <button class="button button--primary rotation-picker__trigger" aria-haspopup="dialog" @click="openPicker">
                     <Package :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" /> 운항 카드 선택
                 </button>
-                <dialog ref="picker" class="rotation-picker" :class="{ 'rotation-picker--dragging': pickerDragging }" aria-labelledby="picker-title" @close="pickerVisible = picker.open" @click.self="picker.close()">
+                <component
+                    :is="docked ? 'aside' : 'dialog'"
+                    ref="picker"
+                    class="rotation-picker"
+                    :class="{ 'rotation-picker--dragging': pickerDragging && !docked }"
+                    aria-labelledby="picker-title"
+                    @close="pickerVisible = !!pickerDialog?.open"
+                    @click.self="closePicker"
+                >
                     <div class="rotation-picker__body">
-                        <header class="panel-heading">
+                        <header class="panel-heading modal__header">
                             <h2 id="picker-title">운항 카드 선택</h2>
-                            <button class="button" @click="picker.close()">닫기</button>
+                            <span aria-live="polite">{{ pickerBlocks.length }}개</span>
+                            <button v-if="!docked" class="button" @click="closePicker">닫기</button>
                         </header>
-                        <p class="rotation-picker__hint">운항 카드를 선택한 뒤 기체를 배정하세요.</p>
-                        <div class="rotation-picker__filters">
-                            <input v-model.trim="pickerQuery" type="search" placeholder="편명, 공항 또는 배정 기체 검색" aria-label="운항 카드 검색" autofocus >
-                            <select v-model="pickerStatus" aria-label="배정 상태">
-                                <option value="pending">미배정</option>
-                                <option value="assigned">배정 완료</option>
-                                <option value="all">전체</option>
-                            </select>
+                        <div class="rotation-picker__content">
+                            <p class="rotation-picker__hint">기체 행으로 끌어 놓거나 카드를 선택해 아래에서 기체를 지정하세요.</p>
+                            <p v-if="!docked && notice" class="rotation-picker__hint" aria-live="polite">{{ notice }}</p>
+                            <div class="rotation-picker__filters">
+                                <input v-model.trim="pickerQuery" type="search" placeholder="편명, 공항 또는 배정 기체 검색" aria-label="운항 카드 검색" :autofocus="!docked" >
+                                <select v-model="pickerStatus" aria-label="배정 상태">
+                                    <option value="pending">미배정</option>
+                                    <option value="assigned">배정 완료</option>
+                                    <option value="all">전체</option>
+                                </select>
+                            </div>
+                            <div class="rotation-picker__list">
+                                <details v-if="dataset.pending?.length && pickerStatus !== 'assigned'" ref="pendingList">
+                                    <summary>예정 시각 확인 대기 {{ dataset.pending.length }}편</summary>
+                                    <p v-for="f in pendingMatches" :key="f.id" class="rotation-picker__card">
+                                        <strong>{{ f.number }} {{ f.from }} → {{ f.to }}</strong>
+                                        <small>{{ f.departureDate }} {{ f.departureLocal || '출발 미확인' }} / {{ f.arrivalLocal || '도착 미확인' }}</small>
+                                    </p>
+                                </details>
+                                <button
+                                    v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" draggable="true"
+                                    :aria-pressed="selectedId === block.id" @dragstart="startPickerDrag($event, block.id)"
+                                    @dragend="endDrag" @click="selectBlock(block.id)">
+                                    <strong>{{ block.outbound.from }} → {{ block.outbound.to }}</strong>
+                                    <span>{{ block.outbound.weekday }} {{ block.outbound.departureLocal }}</span>
+                                    <small>{{ block.outbound.number }}{{ block.single ? '' : ' / ' + block.inbound.number }}</small>
+                                    <small>{{ aircraftLabel(assignedPlane(block.id)) || '미배정' }}</small>
+                                </button>
+                                <p v-if="!pickerBlocks.length">조건에 맞는 운항 카드가 없습니다.</p>
+                            </div>
                         </div>
-                        <div class="rotation-picker__list">
-                            <details v-if="dataset.pending?.length && pickerStatus !== 'assigned'" ref="pendingList">
-                                <summary>예정 시각 확인 대기 {{ dataset.pending.length }}편</summary>
-                                <p v-for="f in pendingMatches" :key="f.id" class="rotation-picker__card">
-                                    <strong>{{ f.number }} {{ f.from }} → {{ f.to }}</strong>
-                                    <small>{{ f.departureDate }} {{ f.departureLocal || '출발 미확인' }} / {{ f.arrivalLocal || '도착 미확인' }}</small>
-                                </p>
-                            </details>
-                            <button
-v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" draggable="true"
-                                :aria-pressed="selectedId === block.id" @dragstart="startPickerDrag($event, block.id)"
-                                @dragend="endDrag" @click="selectBlock(block.id)">
-                                <strong>{{ block.outbound.from }} → {{ block.outbound.to }}</strong>
-                                <span>{{ block.outbound.weekday }} {{ block.outbound.departureLocal }}</span>
-                                <small>{{ block.outbound.number }}{{ block.single ? '' : ' / ' + block.inbound.number }}</small>
-                                <small>{{ assignedPlane(block.id) || '미배정' }}</small>
-                            </button>
-                            <p v-if="!pickerBlocks.length">조건에 맞는 운항 카드가 없습니다.</p>
-                        </div>
-                        <footer v-if="selected" class="rotation-picker__selection">
+                        <footer v-if="selected && pickerBlocks.some((block) => block.id === selectedId)" class="rotation-picker__selection">
                             <strong>{{ selected.outbound.number }}{{ selected.single ? '' : ' / ' + selected.inbound.number }}</strong>
                             <span>{{ selected.outbound.weekday }} {{ selected.outbound.departureLocal }} {{ selected.outbound.from }} → {{ selected.outbound.to }}</span>
                             <label>배정 기체
-                                <select :value="assignedPlane(selected.id) || ''" @change="picker.close(); assign(selected.id, ($event.target as HTMLSelectElement).value || null)">
+                                <select aria-label="검색 패널 배정 기체" :value="assignedPlane(selected.id) || ''" @change="assignFromPicker(selected.id, $event)">
                                     <option value="">미배정</option>
-                                    <option v-for="plane in dataset.aircraft" :key="plane.id" :value="plane.id">{{ plane.id }} {{ plane.model }}</option>
+                                    <option v-for="plane in dataset.aircraft" :key="plane.id" :value="plane.id">{{ aircraftLabel(plane.id) }} {{ parataFleet[plane.id]?.model ?? plane.model }}</option>
                                 </select>
                             </label>
                             <button v-if="selected.single && assignedPlane(selected.id)" class="button" @click="requestFerryAfter">
@@ -481,7 +508,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                             <small v-if="selected.single && assignedPlane(selected.id)">{{ ferryAfterStatus }}</small>
                         </footer>
                     </div>
-                </dialog>
+                </component>
                 <div class="workspace__lower">
                     <section
                         class="panel tray"
@@ -534,7 +561,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                             :key="plane.id"
                                             :value="plane.id"
                                         >
-                                            {{ plane.id }}
+                                            {{ aircraftLabel(plane.id) }}
                                         </option>
                                     </select>
                                 </label>
@@ -643,7 +670,7 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                                         :key="plane.id"
                                         :value="plane.id"
                                     >
-                                        {{ plane.id }}
+                                        {{ aircraftLabel(plane.id) }}
                                     </option>
                                 </select>
                             </label>
@@ -663,29 +690,24 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                     </section>
                     <section class="panel validation" aria-labelledby="validation-title">
                         <div class="panel-heading">
-                            <div>
-                                <h2 id="validation-title">
-                                    <Flag :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                                    운항 체크리스트
-                                    <span class="count-badge">{{ result.issues.length }}</span>
-                                </h2>
-                                <p>필수편 전체 배정, 검증 오류 0건, 80점 이상이면 클리어</p>
-                            </div>
+                            <h2 id="validation-title">
+                                <Flag :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
+                                운항 체크리스트
+                                <span class="count-badge">{{ result.issues.length }}</span>
+                            </h2>
                             <button class="text-button" @click="showResults">결과 확인</button>
+                            <p>필수편 전체 배정, 검증 오류 0건, 80점 이상이면 클리어</p>
                         </div>
                         <ul v-if="result.issues.length" class="issue-list">
-                            <li v-for="(issue, i) in result.issues" :key="`${issue.code}-${i}`">
+                            <li v-for="(issue, i) in checklistIssues" :key="`${issue.code}-${i}`">
                                 <component :is="issue.code === 'unassigned' ? Package : TriangleAlert" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                                 <button
                                     v-if="issue.blockId"
-                                    @click="
-                                        selectBlock(issue.blockId);
-                                        focusSelectedBlock();
-                                    "
+                                    @click="inspectFlight(issue.blockId)"
                                 >
-                                    {{ issue.message }}
+                                    {{ issueLabel(issue.message) }}
                                 </button>
-                                <span v-else>{{ issue.message }}</span>
+                                <span v-else>{{ issueLabel(issue.message) }}</span>
                                 <span class="issue-list__tag">
                                     {{ issue.code === 'unassigned' ? '배정 대기' : '수정 필요' }}
                                 </span>
@@ -697,6 +719,15 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         </div>
                     </section>
                 </div>
+                <details class="scheduler-guide">
+                    <summary>운항편 배정 방법과 시간 기준</summary>
+                    <h2>운항 카드는 어떻게 배정하나요?</h2>
+                    <p>편명이나 공항을 검색한 뒤 카드를 기체 행으로 끌어 놓으세요. 키보드나 터치로는 카드를 선택하고 ‘배정 기체’ 목록에서 기체를 고르면 됩니다.</p>
+                    <h2>카드와 시간표의 시각이 왜 다른가요?</h2>
+                    <p>카드는 출발 공항의 현지 시각을 표시합니다. 타임라인에서는 모든 항공편을 한국 시각(KST)으로 비교할 수 있습니다.</p>
+                    <h2>실제 항공편을 예약할 수 있나요?</h2>
+                    <p>이 퍼즐은 {{ scheduleSnapshot.weekLabel }} 시간표를 이용한 연습용 시뮬레이터입니다. 실시간 운항 조회와 예약은 지원하지 않습니다.</p>
+                </details>
                 <footer class="workspace-footer">
                     <AppLogo class="app-logo--footer" />
                     <span>기체 배정은 게임용 계획이며 실제 운항 이력이 아닙니다.</span>
@@ -784,11 +815,11 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                 </section>
             </main>
         </div>
-        <dialog ref="ferryDialog" class="modal ferry-planner" aria-labelledby="ferry-heading">
+        <dialog ref="ferryDialog" class="modal modal--framed ferry-planner" aria-labelledby="ferry-heading">
             <header class="modal__header"><h2 id="ferry-heading">페리 비행 추가</h2><button class="button" @click="ferryDialog.close()">닫기</button></header>
-            <div class="ferry-planner__form">
+            <div class="modal__body ferry-planner__form">
                 <label>이동할 기체<select v-model="ferryPlane" @change="resetFerryOrigin">
-                    <option v-for="plane in dataset.aircraft" :key="plane.id" :value="plane.id">{{ plane.id }} {{ plane.model }}</option>
+                    <option v-for="plane in dataset.aircraft" :key="plane.id" :value="plane.id">{{ aircraftLabel(plane.id) }} {{ parataFleet[plane.id]?.model ?? plane.model }}</option>
                 </select></label>
                 <label>이동 전 위치<select v-model="ferryAnchor" @change="resetFerryDestination">
                     <option value="">주간 시작 위치 ({{ ferryBase }})</option>
@@ -806,14 +837,16 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                     <small>게임 기준 연료비와 시간별 정비 적립금, 이착륙 1회 적립금을 합산합니다.</small>
                 </template>
                 <p v-if="ferryWarning" id="ferry-warning" role="status">{{ ferryWarning }}</p>
-                <button class="button button--primary" :disabled="!ferryPreview || !!ferryWarning" @click="addManualFerry">타임라인에 추가</button>
                 <div v-for="f in ferryOptions.filter((item) => item.manual && item.aircraftId === ferryPlane)" :key="f.id">
                     {{ f.from }} → {{ f.to }} / {{ formatDate(f.start) }}
                     <button class="button" @click="commit(assignments.filter((a) => a.rotationId !== f.id))">삭제</button>
                 </div>
             </div>
+            <footer class="modal__footer">
+                <button class="button button--primary" :disabled="!ferryPreview || !!ferryWarning" @click="addManualFerry">타임라인에 추가</button>
+            </footer>
         </dialog>
-        <dialog ref="dialog" class="modal" aria-labelledby="modal-title" @click="closeOnBackdrop">
+        <dialog ref="dialog" class="modal modal--framed" aria-labelledby="modal-title" @click="closeOnBackdrop" @cancel="saveGuidePreference" @close="saveGuidePreference">
             <div class="modal__header">
                 <div>
                     <h2 id="modal-title">
@@ -827,220 +860,216 @@ v-for="block in pickerBlocks" :key="block.id" class="rotation-picker__card" drag
                         }}
                     </h2>
                 </div>
-                <button class="button button--icon" aria-label="대화상자 닫기" @click="dialog.close()">
+                <button class="button button--icon" aria-label="대화상자 닫기" @click="closeDialog">
                     <X :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                 </button>
             </div>
-            <template v-if="dialogType === 'results'">
-                <div ref="resultCard" class="result-card">
-                    <h3 class="result-card__heading">{{ dataset.airlineName }} 운영 결과 / {{ scheduleSnapshot.weekLabel }}</h3>
-                    <div class="result-hero" :class="{ 'result-hero--clear': result.cleared }">
-                        <span class="result-hero__icon">
-                            <component :is="result.cleared ? Check : ChartNoAxesColumn" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
-                        </span>
-                        <div>
-                            <h3>
-                                {{ result.cleared ? '빈틈없는 운항을 완성했습니다!' : '더 나은 운항을 향해' }}
-                            </h3>
-                            <p>
-                                {{ result.completed }}/{{ result.total }} 필수 운항편 배정 / 검증 오류
-                                {{ result.issues.length }}건
-                            </p>
-                        </div>
-                        <strong>
-                            {{ result.score }}
-                            <small>/ 100</small>
-                        </strong>
-                    </div>
-                    <div class="score-breakdown">
-                        <div
-                            v-for="(label, i) in [
-                                '과제 완료',
-                                '준비 시간과 지연 대응 여유',
-                                '운항과 사이클 부담 분산',
-                                '게임용 비용 효율',
-                            ]"
-                            :key="label"
-                        >
-                            <span>
-                                {{ label }}
-                                <small>
-                                    {{
-                                        [
-                                            '필수 운항편 배정 비율',
-                                            '현지 준비와 다음 편까지의 추가 여유',
-                                            `초기 운항량을 포함한 ${dataset.aircraft.length}대의 편차`,
-                                            '전체 필수 운항 비용과 사용 기체 수',
-                                        ][i]
-                                    }}
-                                </small>
+            <div class="modal__body">
+                <template v-if="dialogType === 'results'">
+                    <div ref="resultCard" class="result-card">
+                        <h3 class="result-card__heading">{{ dataset.airlineName }} 운영 결과 / {{ scheduleSnapshot.weekLabel }}</h3>
+                        <div class="result-hero" :class="{ 'result-hero--clear': result.cleared }">
+                            <span class="result-hero__icon">
+                                <component :is="result.cleared ? Check : ChartNoAxesColumn" :size="20" :stroke-width="1.75" aria-hidden="true" focusable="false" />
                             </span>
-                            <div class="score-breakdown__bar" role="progressbar" :aria-label="label" aria-valuemin="0" :aria-valuenow="result.parts[i]" :aria-valuemax="[40, 25, 20, 15][i]">
-                                <i :style="{ width: `${(result.parts[i] || 0) / ([40, 25, 20, 15][i] || 1) * 100}%` }" />
+                            <div>
+                                <h3>
+                                    {{ result.cleared ? '빈틈없는 운항을 완성했습니다!' : '더 나은 운항을 향해' }}
+                                </h3>
+                                <p>
+                                    {{ result.completed }}/{{ result.total }} 필수 운항편 배정 / 운영 충돌
+                                    {{ conflicts.length }}건
+                                </p>
                             </div>
-                            <strong>{{ result.parts[i] }} / {{ [40, 25, 20, 15][i] }}</strong>
+                            <strong>
+                                {{ result.score }}
+                                <small>/ 100</small>
+                            </strong>
+                        </div>
+                        <div class="score-breakdown">
+                            <div
+                                v-for="(label, i) in [
+                                    '과제 완료',
+                                    '준비 시간과 지연 대응 여유',
+                                    '운항과 사이클 부담 분산',
+                                    '게임용 비용 효율',
+                                ]"
+                                :key="label"
+                            >
+                                <span>
+                                    {{ label }}
+                                    <small>
+                                        {{
+                                            [
+                                                '필수 운항편 배정 비율',
+                                                '현지 준비와 다음 편까지의 추가 여유',
+                                                `초기 운항량을 포함한 ${dataset.aircraft.length}대의 편차`,
+                                                '전체 필수 운항 비용과 사용 기체 수',
+                                            ][i]
+                                        }}
+                                    </small>
+                                </span>
+                                <div class="score-breakdown__bar" role="progressbar" :aria-label="label" aria-valuemin="0" :aria-valuenow="result.parts[i]" :aria-valuemax="[40, 25, 20, 15][i]">
+                                    <i :style="{ width: `${(result.parts[i] || 0) / ([40, 25, 20, 15][i] || 1) * 100}%` }" />
+                                </div>
+                                <strong>{{ result.parts[i] }} / {{ [40, 25, 20, 15][i] }}</strong>
+                            </div>
+                        </div>
+                        <div class="result-cost">
+                            <h3>
+                                게임용 비용 명세
+                                <span>단위: 크레딧</span>
+                            </h3>
+                            <p>필수 시간표와 추가한 페리의 비용을 포함합니다. 필수편을 미배정해도 기본 운항 비용은 줄지 않습니다.</p>
+                            <dl>
+                                <div>
+                                    <dt>운항 연료 / 비행 시간 × {{ dataset.rules.fuelPerHour }}</dt>
+                                    <dd>{{ number(result.fuel) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>
+                                        정비 적립 / 시간 × {{ dataset.rules.reservePerHour }} + 사이클 ×
+                                        {{ dataset.rules.reservePerCycle }}
+                                    </dt>
+                                    <dd>{{ number(result.maintenanceReserve) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>
+                                        필수 정비 / {{ dataset.maintenance.length }}개 ×
+                                        {{ dataset.rules.maintenanceCost }}
+                                    </dt>
+                                    <dd>{{ number(result.mandatoryMaintenance) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>기체 가동 / {{ result.used }}대 × {{ dataset.rules.activationCost }}</dt>
+                                    <dd>{{ number(result.activation) }}</dd>
+                                </div>
+                                <div class="result-cost__total">
+                                    <dt>예상 운영 비용</dt>
+                                    <dd>{{ number(result.totalCost) }}</dd>
+                                </div>
+                            </dl>
+                            <small>
+                                실제 항공사 연료비나 수리비가 아닌 게임용 수치입니다. 대기와 준비 시간은 비행 시간에서
+                                제외합니다.
+                            </small>
                         </div>
                     </div>
-                    <div class="result-cost">
-                        <h3>
-                            게임용 비용 명세
-                            <span>단위: 크레딧</span>
-                        </h3>
-                        <p>필수 시간표와 추가한 페리의 비용을 포함합니다. 필수편을 미배정해도 기본 운항 비용은 줄지 않습니다.</p>
-                        <dl>
-                            <div>
-                                <dt>운항 연료 / 비행 시간 × {{ dataset.rules.fuelPerHour }}</dt>
-                                <dd>{{ number(result.fuel) }}</dd>
-                            </div>
-                            <div>
-                                <dt>
-                                    정비 적립 / 시간 × {{ dataset.rules.reservePerHour }} + 사이클 ×
-                                    {{ dataset.rules.reservePerCycle }}
-                                </dt>
-                                <dd>{{ number(result.maintenanceReserve) }}</dd>
-                            </div>
-                            <div>
-                                <dt>
-                                    필수 정비 / {{ dataset.maintenance.length }}개 ×
-                                    {{ dataset.rules.maintenanceCost }}
-                                </dt>
-                                <dd>{{ number(result.mandatoryMaintenance) }}</dd>
-                            </div>
-                            <div>
-                                <dt>기체 가동 / {{ result.used }}대 × {{ dataset.rules.activationCost }}</dt>
-                                <dd>{{ number(result.activation) }}</dd>
-                            </div>
-                            <div class="result-cost__total">
-                                <dt>예상 운영 비용</dt>
-                                <dd>{{ number(result.totalCost) }}</dd>
-                            </div>
-                        </dl>
-                        <small>
-                            실제 항공사 연료비나 수리비가 아닌 게임용 수치입니다. 대기와 준비 시간은 비행 시간에서
-                            제외합니다.
-                        </small>
+                    <div class="result-actions">
+                        <button class="button" :disabled="!resultImageUrl" @click="downloadResult">PNG 저장</button>
+                        <button v-if="canShareResult" class="button button--primary" @click="shareResult">이미지 공유</button>
+                        <button v-if="resultImageError" class="button" @click="prepareResultImage">다시 준비</button>
                     </div>
-                </div>
-                <div class="result-actions">
-                    <button class="button" :disabled="!resultImageUrl" @click="downloadResult">PNG 저장</button>
-                    <button v-if="canShareResult" class="button button--primary" @click="shareResult">이미지 공유</button>
-                    <button v-if="resultImageError" class="button" @click="prepareResultImage">다시 준비</button>
-                </div>
-                <p v-if="!resultImageUrl || resultImageError" class="result-actions__status" role="status">{{ resultImageError || '이미지 준비 중' }}</p>
-                <details class="score-formula">
-                    <summary>점수 계산 근거와 제한 보기</summary>
-                    <p>
-                        배정 비율 r = 필수 배정편 / 전체 필수편. 완료 = 40r. 여유 = 25 × 평균 여유율 / (1 +
-                        미배정 이외 오류 수). 편도편은 현지 대기 여유를 제외하며, 여유율은 현지 최소 준비 {{ dataset.rules.destinationMinimumMinutes }}분을 뺀 여유와 기체별 다음 편까지의
-                        준비 후 여유를 각각 {{ dataset.rules.reserveMinutes }}분으로 나누어 0~1로 제한합니다.
+                    <p v-if="!resultImageUrl || resultImageError" class="result-actions__status" role="status">{{ resultImageError || '이미지 준비 중' }}</p>
+                    <details class="score-formula">
+                        <summary>점수 계산 근거와 제한 보기</summary>
+                        <p>
+                            배정 비율 r = 필수 배정편 / 전체 필수편. 완료 = 40r. 여유 = 25 × 평균 여유율 / (1 +
+                            미배정 이외 오류 수). 편도편은 현지 대기 여유를 제외하며, 여유율은 현지 최소 준비 {{ dataset.rules.destinationMinimumMinutes }}분을 뺀 여유와 기체별 다음 편까지의
+                            준비 후 여유를 각각 {{ dataset.rules.reserveMinutes }}분으로 나누어 0~1로 제한합니다.
+                        </p>
+                        <p>
+                            분산 = 20 × max(0, 1 − (시간 상대 평균절대편차 + 사이클 상대 평균절대편차) / 4). 비용
+                            = 15 × (1 − 사용 기체 / {{ dataset.aircraft.length }} × 0.15). 항목별 소수 첫째 자리 반올림 후 합계를 정수로
+                            표시합니다. 미배정으로 다른 항목의 점수를 올릴 수 없도록 완료 이외 항목은 필수편 전체
+                            배정 후에만 지급합니다.
+                        </p>
+                        <p>
+                            기체별 초기 시간을 포함해 {{ dataset.rules.maxHours }}시간,
+                            {{ dataset.rules.maxCycles }}사이클 이내. 현지 최소 준비
+                            {{ dataset.rules.destinationMinimumMinutes }}분, 도착 후 준비
+                            {{ dataset.rules.turnaroundMinutes }}분. 정비는 고정 필수 블록이며 제거할 수 없습니다.
+                            일회성 모드의 인접 경계는 직전 주 준비 완료 월요일 00:00, 시나리오별 주간 종료 경계를 가정한 게임 조건입니다.
+                        </p>
+                        <p v-for="planeLoad in result.loads" :key="planeLoad.id">
+                            {{ planeLoad.id }}: {{ planeLoad.hours.toFixed(2) }}시간 / {{ planeLoad.cycles }}사이클 /
+                            {{ planeLoad.count }}편
+                        </p>
+                    </details>
+                    <p class="modal__note">
+                        {{
+                            result.cleared
+                                ? '이 플레이의 클리어는 한 번만 기록됩니다. 결과 재열기와 새로고침으로 중복 증가하지 않습니다.'
+                                : '모든 필수편을 배정하고 오류를 해결해 보세요. 목록의 오류를 누르면 해당 블록을 확인할 수 있습니다.'
+                        }}
                     </p>
-                    <p>
-                        분산 = 20 × max(0, 1 − (시간 상대 평균절대편차 + 사이클 상대 평균절대편차) / 4). 비용
-                        = 15 × (1 − 사용 기체 / {{ dataset.aircraft.length }} × 0.15). 항목별 소수 첫째 자리 반올림 후 합계를 정수로
-                        표시합니다. 미배정으로 다른 항목의 점수를 올릴 수 없도록 완료 이외 항목은 필수편 전체
-                        배정 후에만 지급합니다.
-                    </p>
-                    <p>
-                        기체별 초기 시간을 포함해 {{ dataset.rules.maxHours }}시간,
-                        {{ dataset.rules.maxCycles }}사이클 이내. 현지 최소 준비
-                        {{ dataset.rules.destinationMinimumMinutes }}분, 도착 후 준비
-                        {{ dataset.rules.turnaroundMinutes }}분. 정비는 고정 필수 블록이며 제거할 수 없습니다.
-                        일회성 모드의 인접 경계는 직전 주 준비 완료 월요일 00:00, 시나리오별 주간 종료 경계를 가정한 게임 조건입니다.
-                    </p>
-                    <p v-for="planeLoad in result.loads" :key="planeLoad.id">
-                        {{ planeLoad.id }}: {{ planeLoad.hours.toFixed(2) }}시간 / {{ planeLoad.cycles }}사이클 /
-                        {{ planeLoad.count }}편
-                    </p>
-                </details>
-                <p class="modal__note">
-                    {{
-                        result.cleared
-                            ? '이 플레이의 클리어는 한 번만 기록됩니다. 결과 재열기와 새로고침으로 중복 증가하지 않습니다.'
-                            : '모든 필수편을 배정하고 오류를 해결해 보세요. 목록의 오류를 누르면 해당 블록을 확인할 수 있습니다.'
-                    }}
-                </p>
-            </template>
-            <template v-if="dialogType === 'sources'">
-                <p class="modal__intro">{{ scheduleSnapshot.verificationNote }}</p>
-                <article v-for="source in sources" :key="source.id" class="source-card">
-                    <span class="badge badge--neutral">{{ source.status }}</span>
-                    <h3><a :href="source.sourceUrl" target="_blank" rel="noreferrer">{{ source.title }}</a></h3>
-                    <p>{{ source.note }}</p>
-                </article>
-            </template>
-            <template v-if="dialogType === 'levels'">
-                <p class="modal__intro">
-                    항공사를 선택하고 주간 운항 계획을 완성하세요.
-                </p>
-                <div class="level-list">
-                    <article
-                        v-for="level in levels"
-                        :key="level.name"
-                        :class="{ 'level-list__active': level.datasetId === dataset.id }"
-                        @click="selectLevel(level)"
-                    >
-                        <span class="level-list__difficulty">{{ level.difficulty }}</span>
-                        <div>
-                            <img :src="level.logo" alt="" width="68" height="24" style="object-fit: contain" >
-                            <h3>{{ level.name }}</h3>
-                            <p>{{ level.note }}</p>
-                            <p>{{ fleetInfo[level.name] }}</p>
-                        </div>
-                        <span class="badge" :class="{ 'badge--neutral': !level.datasetId }">
-                            {{ level.datasetId ? (level.datasetId === dataset.id ? '선택됨' : '플레이') : '미출시' }}
-                        </span>
+                </template>
+                <template v-if="dialogType === 'sources'">
+                    <p class="modal__intro">{{ scheduleSnapshot.verificationNote }}</p>
+                    <article v-for="source in sources" :key="source.id" class="source-card">
+                        <span class="badge badge--neutral">{{ source.status }}</span>
+                        <h3><a :href="source.sourceUrl" target="_blank" rel="noreferrer">{{ source.title }}</a></h3>
+                        <p>{{ source.note }}</p>
                     </article>
-                </div>
-                <p class="modal__note">
-                    게임 배정 대수와 운항 한도는 시나리오별 설정입니다.
-                </p>
-            </template>
-            <template v-if="dialogType === 'help'">
-                <p class="modal__intro">운항 시간표는 {{ scheduleDateLabel }} 기준으로 맞췄습니다.</p>
-                <ol class="help-list">
-                    <li>
-                        <strong>운항편을 선택하세요.</strong>
-                        <p>보관함 또는 타임라인의 블록을 클릭하거나 키보드 Tab과 Enter로 선택합니다.</p>
-                    </li>
-                    <li>
-                        <strong>기체를 배정하세요.</strong>
-                        <p>
-                            상세의 배정 기체 메뉴를 사용하거나 블록 전체를 기체 행으로 드래그합니다. 시각은
-                            바뀌지 않으며 주간 시간표의 각 편도편을 개별 배정합니다.
-                            일요일 이후로 이어지는 운항편은 처음 월요일 칸에 연결해 표시합니다. 날짜와 배정은 유지하며, 일요일 구간과 월요일 연결 구간은 같은 운항편입니다.
-                        </p>
-                    </li>
-                    <li>
-                        <strong>공항과 준비 시간을 확인하세요.</strong>
-                        <p>
-                            김포 GMP와 인천 ICN은 다른 공항입니다. 도착 후 준비 {{ dataset.rules.turnaroundMinutes }}분과 현지 준비 {{ dataset.rules.destinationMinimumMinutes }}분은 현재 시나리오의 게임 규칙입니다. 1회 이착륙은 1사이클, 왕복은 2사이클입니다.
-                        </p>
-                    </li>
-                    <li>
-                        <strong>검증하고 운항을 완성하세요.</strong>
-                        <p>
-                            체크리스트에서 오류를 선택해 수정한 뒤 운항 검증을 누르세요. 필수편 전부 배정,
-                            오류 0건, 80점 이상이 목표입니다.
-                        </p>
-                    </li>
-                    <li>
-                        <strong>진행 상황을 저장하세요.</strong>
-                        <p>
-                            로컬 저장과 불러오기는 이 브라우저의 localStorage를 사용하며, CSV 파일로도
-                            저장하고 불러올 수 있습니다. 한 번의 배정 변경은 한 번의 되돌리기로 복원됩니다.
-                            Ctrl 또는 ⌘ + Z, Shift + Z를 지원합니다. 새로고침 시 현재 탭의 진행도 복원합니다.
-                        </p>
-                    </li>
-                </ol>
-                <p class="modal__note">
-                    아이콘 출처:
-                    <a href="https://lucide.dev" target="_blank" rel="noreferrer">Lucide Icons</a>.
-                    Lucide Contributors의 ISC 라이선스와 Feather에서 유래한 일부 아이콘의 MIT 라이선스가 적용됩니다.
-                    <a :href="`${appBase}licenses/lucide.txt`" target="_blank" rel="noreferrer">라이선스 전문</a>
-                </p>
-            </template>
+                </template>
+                <template v-if="dialogType === 'levels'">
+                    <p class="modal__intro">
+                        항공사를 선택하고 주간 운항 계획을 완성하세요.
+                    </p>
+                    <div class="level-list">
+                        <article
+                            v-for="level in levels"
+                            :key="level.name"
+                            :class="{ 'level-list__active': level.datasetId === dataset.id }"
+                            @click="selectLevel(level)"
+                        >
+                            <span class="level-list__difficulty">{{ level.difficulty }}</span>
+                            <div>
+                                <img :src="level.logo" alt="" width="68" height="24" style="object-fit: contain" >
+                                <h3>{{ level.name }}</h3>
+                                <p>{{ level.note }}</p>
+                                <p>{{ fleetInfo[level.name] }}</p>
+                            </div>
+                            <span class="badge" :class="{ 'badge--neutral': !level.datasetId }">
+                                {{ level.datasetId ? (level.datasetId === dataset.id ? '선택됨' : '플레이') : '미출시' }}
+                            </span>
+                        </article>
+                    </div>
+                    <p class="modal__note">
+                        게임 배정 대수와 운항 한도는 시나리오별 설정입니다.
+                    </p>
+                </template>
+                <template v-if="dialogType === 'help'">
+                    <p class="modal__intro">운항 시간표는 {{ scheduleDateLabel }} 기준으로 맞췄습니다.</p>
+                    <ol class="help-list">
+                        <li>
+                            <strong>운항편을 선택하세요.</strong>
+                            <p>보관함이나 타임라인에서 운항편을 클릭하세요. 키보드로는 <span class="modal__phrase">Tab 키</span>로 이동한 뒤 <span class="modal__phrase">Enter 키</span>로 선택할 수 있습니다.</p>
+                        </li>
+                        <li>
+                            <strong>기체를 배정하세요.</strong>
+                            <p>상세창에서 기체를 선택하거나, 운항편 블록을 기체 행으로 끌어 놓으세요. 예정 시각은 바뀌지 않으며, 편도편마다 기체를 배정합니다.</p>
+                            <p>일요일 이후로 이어지는 구간은 처음 월요일 칸에 표시합니다. 두 구간은 같은 운항편이며, 실제 날짜와 배정은 그대로 유지됩니다.</p>
+                        </li>
+                        <li>
+                            <strong>공항과 준비 시간을 확인하세요.</strong>
+                            <p><span class="modal__phrase">김포(GMP)</span>와 <span class="modal__phrase">인천(ICN)</span>은 다른 공항입니다. 도착 후 준비 시간은 <span class="modal__phrase">{{ dataset.rules.turnaroundMinutes }}분</span>, 현지 최소 준비 시간은 <span class="modal__phrase">{{ dataset.rules.destinationMinimumMinutes }}분</span>입니다.</p>
+                            <p>이 시간은 게임 규칙입니다. 이착륙 한 번을 <span class="modal__phrase">1사이클</span>로 계산하며, 왕복은 <span class="modal__phrase">2사이클</span>입니다.</p>
+                        </li>
+                        <li>
+                            <strong>검증하고 운항을 완성하세요.</strong>
+                            <p>체크리스트에서 충돌 항목을 눌러 수정한 뒤 운항 검증을 실행하세요. <span class="modal__phrase">모든 필수편 배정</span>, <span class="modal__phrase">충돌 0건</span>, <span class="modal__phrase">80점 이상</span>이면 클리어입니다.</p>
+                        </li>
+                        <li>
+                            <strong>진행 상황을 저장하세요.</strong>
+                            <p>로컬 저장을 누르면 이 브라우저에 운항 계획이 저장됩니다. 다른 기기로 옮기려면 <span class="modal__phrase">CSV 파일</span>로 저장하고 불러오세요.</p>
+                            <p>배정 변경은 한 번씩 되돌릴 수 있습니다. 되돌리기는 <span class="modal__phrase">Ctrl 또는 ⌘ + Z</span>, 다시 실행은 <span class="modal__phrase">Ctrl 또는 ⌘ + Shift + Z</span>입니다. 새로고침해도 현재 탭의 진행은 복원됩니다.</p>
+                        </li>
+                    </ol>
+                    <p class="modal__note">
+                        아이콘 출처:
+                        <a href="https://lucide.dev" target="_blank" rel="noreferrer">Lucide Icons</a>.
+                        Lucide Contributors의 ISC 라이선스와 Feather에서 유래한 일부 아이콘의 MIT 라이선스가 적용됩니다.
+                        <a :href="`${appBase}licenses/lucide.txt`" target="_blank" rel="noreferrer">라이선스 전문</a>
+                    </p>
+                </template>
+            </div>
             <div class="modal__footer">
-                <button class="button button--primary" @click="dialog.close()">
+                <label v-if="dialogType === 'help'" class="modal__hide-guide">
+                    <input v-model="hideGuide" type="checkbox" >
+                    <span>30일 동안 보지 않기</span>
+                </label>
+                <button class="button button--primary" @click="closeDialog">
                     {{ dialogType === 'results' ? '운항 계획 계속하기' : '확인' }}
                 </button>
             </div>
@@ -1056,7 +1085,7 @@ import {
     TriangleAlert, Package, ChartNoAxesColumn, Info, X, RotateCcw,
     Flag, SlidersHorizontal, CircleHelp,
 } from 'lucide-vue-next';
-import { airports, sources, scheduleSnapshot } from '~/data/schedules';
+import { aircraftLabel, parataFleet, airports, sources, scheduleSnapshot } from '~/data/schedules';
 import weeklyAnswers from '~/data/weekly-answers.json';
 import { dayLabel, getRouteCatalog } from '~/data/weeklyNetwork';
 import {
@@ -1104,7 +1133,7 @@ const timelineScroll = ref<HTMLElement>(null!);
 const csvInput = ref<HTMLInputElement>(null!);
 let noticeTimer: ReturnType<typeof setTimeout>;
 const fleetInfo: Record<string, string> = {
-    '파라타항공': '게임 배정 기체 8대 / 실제 기단별 운항 이력과 다릅니다.',
+    '파라타항공': '등록기호 6대 / A330-200 3대, A320-200 3대 / 배정은 게임용입니다.',
     '에어프레미아': '게임 배정 기체 9대 / B787-9',
 };
 const levels = ['YP', 'WE'].map((code) => {
@@ -1179,7 +1208,7 @@ function closeToolsAfterAction(event: MouseEvent) {
 }
 function inspectFlight(id: string) {
     selectBlock(id);
-    picker.value?.close();
+    closePicker();
     inspecting.value = true;
     if (!inspector.value.open) openSurface(inspector.value);
 }
@@ -1210,6 +1239,10 @@ function requestFerryAfter() {
     toast(ferryAfterStatus.value);
 }
 const conflicts = computed(() => result.value.issues.filter((i) => i.code !== 'unassigned'));
+const checklistIssues = computed(() => [...conflicts.value, ...result.value.issues.filter((issue) => issue.code === 'unassigned')]);
+const selectedConflicts = computed(() => conflicts.value.filter((issue) =>
+    issue.blockId === selectedId.value || (!!issue.aircraftId && issue.aircraftId === assignedPlane(selectedId.value)),
+));
 const assignmentIndex = computed(() => new Map(assignments.value.map((a) => [a.rotationId, a.aircraftId])));
 const unassigned = computed(() =>
     blocks.value
@@ -1230,13 +1263,30 @@ const trayPageCount = computed(() => Math.max(1, Math.ceil(filteredUnassigned.va
 const trayPageBlocks = computed(() => filteredUnassigned.value.slice((trayPage.value - 1) * trayPageSize, trayPage.value * trayPageSize));
 watch([airportFilter, dataset], () => { trayPage.value = 1; });
 watch(trayPageCount, (count) => { trayPage.value = Math.min(trayPage.value, count); });
-const picker = ref<HTMLDialogElement>(null!);
+const docked = ref(false);
+const picker = ref<HTMLElement | null>(null);
+const pickerDialog = computed(() => !docked.value ? picker.value as HTMLDialogElement | null : null);
+function closePicker() {
+    pickerDialog.value?.close();
+}
+function assignFromPicker(id: string, event: Event) {
+    assign(id, (event.target as HTMLSelectElement).value || null);
+    nextTick(() => {
+        if (!picker.value?.contains(document.activeElement)) {
+            picker.value?.querySelector<HTMLButtonElement>('.rotation-picker__list button')?.focus({ preventScroll: true });
+        }
+    });
+}
 const pendingList = ref<HTMLDetailsElement>(null!);
 async function openPending() {
     openPicker();
+    pickerQuery.value = '';
     pickerStatus.value = 'all';
     await nextTick();
-    if (pendingList.value) pendingList.value.open = true;
+    if (pendingList.value) {
+        pendingList.value.open = true;
+        pendingList.value.querySelector('summary')?.focus();
+    }
 }
 const pickerQuery = ref('');
 const pendingMatches = computed(() => (dataset.value.pending || []).filter((f) =>
@@ -1245,21 +1295,34 @@ const pickerStatus = ref('pending');
 const pickerVisible = ref(false);
 function openPicker() {
     inspector.value?.close();
+    if (docked.value) {
+        picker.value?.querySelector('input')?.focus();
+        return;
+    }
+    pickerVisible.value = true;
+    if (pickerDialog.value && !pickerDialog.value.open) openSurface(pickerDialog.value, window.matchMedia('(max-width: 600px)').matches);
+}
+watch([dataset, currentPage], () => {
     pickerQuery.value = '';
     pickerStatus.value = unassigned.value.length ? 'pending' : 'all';
-    pickerVisible.value = true;
-    if (!picker.value.open) openSurface(picker.value, window.matchMedia('(max-width: 600px)').matches);
-}
+    pickerVisible.value = false;
+});
+const searchableBlocks = computed(() => blocks.value.map(block => {
+    const { outbound, inbound } = block;
+    const text = [outbound.number, inbound.number, outbound.from, outbound.to,
+        airports[outbound.from]?.name, airports[outbound.to]?.name].join(' ').toLowerCase();
+    return { block, text };
+}));
 const pickerBlocks = computed(() => {
-    if (!pickerVisible.value) return [];
+    if (!docked.value && !pickerVisible.value) return [];
     const query = pickerQuery.value.toLowerCase();
-    const planes = new Map(assignments.value.map((a) => [a.rotationId, a.aircraftId]));
-    return blocks.value.filter(({ id, outbound, inbound }) => {
-        const plane = planes.get(id);
-        if (pickerStatus.value === 'pending' && plane || pickerStatus.value === 'assigned' && !plane) return false;
-        return [outbound.number, inbound.number, outbound.from, outbound.to, (airports[outbound.from]?.name || outbound.from),
-            (airports[outbound.to]?.name || outbound.to), plane].join(' ').toLowerCase().includes(query);
-    });
+    const matches: Block[] = [];
+    for (const { block, text } of searchableBlocks.value) {
+        const plane = assignedPlane(block.id);
+        if (pickerStatus.value === 'pending' && plane || pickerStatus.value === 'assigned' && !plane) continue;
+        if (!query || text.includes(query) || plane.toLowerCase().includes(query) || aircraftLabel(plane).toLowerCase().includes(query)) matches.push(block);
+    }
+    return matches;
 });
 const selected = computed(() => blocks.value.find((b) => b.id === selectedId.value));
 const rangeStart = computed(() => dataset.value.weekStart);
@@ -1294,6 +1357,9 @@ const formatTime = (value: number) =>
         timeZone: 'Asia/Seoul',
     }).format(value);
 const number = (value: number) => Math.round(value).toLocaleString('ko-KR');
+function issueLabel(message: string) {
+    return message.replace(/^WE0[1-8]\b/, aircraftLabel);
+}
 const assignedPlane = (id: string | null) => assignmentIndex.value.get(id || '') || '';
 const ferriesByPlane = computed(() => {
     const groups = new Map<string, Ferry[]>();
@@ -1435,8 +1501,11 @@ function assign(id: string, planeId: string | null, drag = false) {
     }
     commit(next);
     selectedId.value = id;
-    if (planeId) focusSelectedBlock();
-    toast(planeId ? `${planeId}에 운항편을 배정했습니다.` : '운항편을 미배정 보관함으로 옮겼습니다.');
+    if (planeId) focusSelectedBlock(!pickerDragging.value && !picker.value?.contains(document.activeElement));
+    const planeConflicts = planeId ? conflicts.value.filter((issue) => issue.aircraftId === planeId || issue.blockId === id) : [];
+    toast(planeId
+        ? `${aircraftLabel(planeId)}에 운항편을 배정했습니다.${planeConflicts.length ? ` 운영 충돌 ${planeConflicts.length}건: ${issueLabel(planeConflicts[0]!.message)} 상세에서 확인하세요.` : ' 이 기체의 운영 충돌이 없습니다.'}`
+        : '운항편을 미배정 보관함으로 옮겼습니다.');
 }
 function undo() {
     if (!undoStack.value.length) return;
@@ -1454,12 +1523,10 @@ function startPickerDrag(event: DragEvent, id: string) {
     event.dataTransfer!.setData('text/plain', id);
     event.dataTransfer!.effectAllowed = 'move';
     dragId.value = id;
-    selectedId.value = id;
     pickerDragging.value = true;
 }
 function drop(event: DragEvent, planeId: string | null) {
     const id = event.dataTransfer!.getData('text/plain');
-    if (pickerDragging.value) picker.value?.close();
     assign(id, planeId, true);
     endDrag();
 }
@@ -1664,13 +1731,19 @@ function restoreDialogFocus(event: Event) {
     else if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 }
 function syncViewport() {
-    if (picker.value?.open) {
+    const wide = window.matchMedia('(min-width: 1280px)').matches;
+    if (wide !== docked.value) {
+        closePicker();
+        docked.value = wide;
+        pickerVisible.value = false;
+    } else if (pickerDialog.value?.open) {
+        const surface = pickerDialog.value;
         const modal = window.matchMedia('(max-width: 600px)').matches;
-        if (picker.value.matches(':modal') !== modal) {
+        if (surface.matches(':modal') !== modal) {
             const focused = document.activeElement;
-            picker.value.close();
-            if (modal) picker.value.showModal();
-            else picker.value.show();
+            surface.close();
+            if (modal) surface.showModal();
+            else surface.show();
             (focused as HTMLElement | null)?.focus({ preventScroll: true });
         }
     }
@@ -1733,9 +1806,36 @@ async function shareResult() {
     }
 }
 watch(result, () => { if (dialog.value?.open && dialogType.value === 'results') prepareResultImage(); });
+const hideGuide = ref(false);
 function openDialog(type: string) {
+    hideGuide.value = false;
     dialogType.value = type;
     if (!dialog.value.open) openSurface(dialog.value);
+}
+function showDailyGuide() {
+    const today = new Date();
+    const visitDate = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    try {
+        const hiddenUntil = Number(localStorage.getItem('flight-guide-hidden-until'));
+        if (hiddenUntil > today.getTime() || localStorage.getItem('flight-guide-last-visit') === visitDate) return;
+        localStorage.setItem('flight-guide-last-visit', visitDate);
+    } catch {
+        // Show the guide when the browser cannot remember previous visits.
+    }
+    openDialog('help');
+}
+function saveGuidePreference() {
+    if (dialogType.value !== 'help' || !hideGuide.value) return;
+    hideGuide.value = false;
+    try {
+        localStorage.setItem('flight-guide-hidden-until', String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+    } catch {
+        toast('브라우저 저장소를 사용할 수 없어 숨김 설정을 저장하지 못했습니다.');
+    }
+}
+function closeDialog() {
+    saveGuidePreference();
+    dialog.value.close();
 }
 function closeOnBackdrop(event: MouseEvent) {
     if (event.target !== dialog.value) return;
@@ -1746,7 +1846,7 @@ function closeOnBackdrop(event: MouseEvent) {
         event.clientY < rect.top ||
         event.clientY > rect.bottom
     )
-        dialog.value.close();
+        closeDialog();
 }
 function showResults() {
     if (result.value.cleared) {
@@ -1783,8 +1883,8 @@ function showAnswer() {
     scrollTimeline();
 }
 function keydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && picker.value?.open && !dialog.value?.open) {
-        picker.value.close();
+    if (event.key === 'Escape' && pickerDialog.value?.open && !dialog.value?.open) {
+        closePicker();
         return;
     }
     if (event.key === 'Escape') {
@@ -1792,7 +1892,7 @@ function keydown(event: KeyboardEvent) {
         const menu = document.querySelector<HTMLDetailsElement>('.scheduler-tools__more[open]');
         if (menu) { menu.open = false; menu.querySelector('summary')!.focus(); }
     }
-    if (ferryDialog.value?.open || dialog.value?.open || picker.value?.open || inspector.value?.open || /INPUT|SELECT|TEXTAREA/.test((event.target as HTMLElement).tagName)) return;
+    if (ferryDialog.value?.open || dialog.value?.open || pickerDialog.value?.open || inspector.value?.open || /INPUT|SELECT|TEXTAREA/.test((event.target as HTMLElement).tagName)) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault();
         if (event.shiftKey) redo();
@@ -1803,6 +1903,16 @@ watch(repeat, persistSession);
 onMounted(() => {
     playId.value = crypto.randomUUID();
     const url = new URL(window.location.href);
+    if (import.meta.dev && url.searchParams.has('reset-guide')) {
+        try {
+            localStorage.removeItem('flight-guide-last-visit');
+            localStorage.removeItem('flight-guide-hidden-until');
+        } catch {
+            toast('브라우저 저장소를 사용할 수 없어 가이드 표시 기록을 초기화하지 못했습니다.');
+        }
+        url.searchParams.delete('reset-guide');
+        window.history.replaceState(null, '', url);
+    }
     if (url.searchParams.has('airline') || url.searchParams.has('scenario')) {
         url.searchParams.delete('airline');
         url.searchParams.delete('scenario');
@@ -1816,6 +1926,7 @@ onMounted(() => {
         // Use the default airline when session storage is unavailable.
     }
     restoreSession();
+    pickerStatus.value = unassigned.value.length ? 'pending' : 'all';
     focusSelectedBlock(false);
     syncViewport();
     window.visualViewport?.addEventListener('resize', syncViewport);
@@ -1824,6 +1935,7 @@ onMounted(() => {
     document.addEventListener('close', restoreDialogFocus, true);
     window.addEventListener('keydown', keydown);
     ready.value = true;
+    showDailyGuide();
 });
 onBeforeUnmount(() => {
     ++imageVersion;

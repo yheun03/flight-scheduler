@@ -16,9 +16,10 @@ export default defineNuxtConfig({
                 {
                     name: 'description',
                     content:
-                        '기체 배정과 페리 연결을 연습하는 항공사 운영 퍼즐. 운항 충돌, 준비 시간과 비용을 확인하고 운영 결과를 PNG로 저장하세요.',
+                        '에어프레미아와 파라타항공의 주간 운항표로 기체 배정과 페리 비행 연결을 연습하세요. 운항 충돌과 비용을 확인하는 무료 시뮬레이터입니다.',
                 },
                 { name: 'color-scheme', content: 'light dark' },
+                { name: 'twitter:card', content: 'summary' },
                 { property: 'og:type', content: 'website' },
                 { property: 'og:locale', content: 'ko_KR' },
                 { property: 'og:site_name', content: 'Flight Scheduler' },

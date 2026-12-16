@@ -1,42 +1,42 @@
 <template>
-    <label class="app-theme">
+    <div class="app-theme">
         <span class="app-theme__label">화면 테마</span>
-        <select v-model="preference" :disabled="!ready" @change="savePreference">
-            <option value="system">시스템 설정</option>
-            <option value="light">라이트</option>
-            <option value="dark">다크</option>
-        </select>
-    </label>
+        <div class="app-theme__toggle" role="group" aria-label="화면 테마">
+            <button
+                v-for="theme in themes"
+                :key="theme.value"
+                type="button"
+                class="app-theme__button"
+                :aria-pressed="preference === theme.value"
+                :disabled="!ready"
+                @click="selectTheme(theme.value)"
+            >
+                <component :is="theme.icon" :size="16" aria-hidden="true" />
+                {{ theme.label }}
+            </button>
+        </div>
+    </div>
 </template>
 <script setup lang="ts">
-type Theme = 'system' | 'light' | 'dark';
-const preference = ref<Theme>('system');
+import { Sun, Moon } from 'lucide-vue-next';
+type Theme = 'light' | 'dark';
+const themes = [
+    { value: 'light', label: '라이트', icon: Sun },
+    { value: 'dark', label: '다크', icon: Moon },
+] as const;
+const preference = ref<Theme>('light');
 const ready = ref(false);
-let media: MediaQueryList;
-function applyTheme() {
-    document.documentElement.dataset.theme =
-        preference.value === 'system' ? (media.matches ? 'dark' : 'light') : preference.value;
-}
-function savePreference(event: Event) {
+function selectTheme(theme: Theme) {
+    preference.value = theme;
+    document.documentElement.dataset.theme = theme;
     try {
-        localStorage.setItem('ui:theme', preference.value);
+        localStorage.setItem('ui:theme', theme);
     } catch {
-        preference.value = 'system';
+        // Keep the selected theme for this visit when storage is unavailable.
     }
-    (event.target as HTMLSelectElement).value = preference.value;
-    applyTheme();
 }
 onMounted(() => {
-    media = window.matchMedia('(prefers-color-scheme: dark)');
-    try {
-        const stored = localStorage.getItem('ui:theme');
-        if (stored === 'light' || stored === 'dark') preference.value = stored;
-    } catch {
-        preference.value = 'system';
-    }
-    applyTheme();
-    media.addEventListener('change', applyTheme);
+    preference.value = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
     ready.value = true;
 });
-onBeforeUnmount(() => media?.removeEventListener('change', applyTheme));
 </script>

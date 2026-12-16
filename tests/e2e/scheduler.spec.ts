@@ -1,5 +1,17 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }, testInfo) => {
+    if (testInfo.tags.includes('@guide')) return;
+    await page.addInitScript(() => {
+        const today = new Date();
+        try {
+            localStorage.setItem('flight-guide-last-visit', `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`);
+        } catch {
+            // Storage availability is covered separately.
+        }
+    });
+});
+
 test('SSR returns the main content and hydration preserves assignment, save and undo', async ({ page, request }) => {
     const response = await request.get('/');
     expect(response.ok()).toBeTruthy();
@@ -23,14 +35,13 @@ test('SSR returns the main content and hydration preserves assignment, save and 
     await selected.blur();
     await page.keyboard.press('Meta+z');
     await expect(selected).toHaveValue('HL8702');
-    await page.getByText('더 보기', { exact: true }).click();
     await page.getByRole('button', { name: '운항 검증', exact: true }).click();
     await expect(page.getByRole('dialog', { name: '운영 결과' })).toBeVisible();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'PNG 저장', exact: true }).click();
     expect((await download).suggestedFilename()).toBe('flight-scheduler-result.png');
     await page.keyboard.press('Escape');
-    await expect(page.getByText('더 보기', { exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: '운항 검증', exact: true })).toBeFocused();
     expect(errors).toEqual([]);
 });
 
@@ -47,7 +58,7 @@ test('scenario, search, catalog and saved answer remain usable', async ({ page }
     await expect(page.getByRole('group', { name: '항공사 선택' }).getByRole('button')).toHaveText([/에어프레미아/, /파라타항공/]);
     await expect.poll(() => page.locator('.flight-catalog__logo img').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await page.getByRole('button', { name: '운항 스케줄', exact: true }).click();
-    await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
+    if (page.viewportSize()!.width < 1280) await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
     await page.getByLabel('운항 카드 검색').fill('no-such-flight');
     await expect(page.locator('.rotation-picker__list > button')).toHaveCount(0);
 });
@@ -57,15 +68,16 @@ for (const width of [360, 640, 768, 900, 901, 1023, 1024, 1280, 1920]) {
         test(`layout and theme ${width}px ${theme}`, async ({ page }) => {
             await page.setViewportSize({ width, height: 960 });
             await page.goto('/');
-            await page.getByLabel('화면 테마').selectOption(theme);
+            await page.getByRole('group', { name: '화면 테마', exact: true }).getByRole('button', { name: theme === 'light' ? '라이트' : '다크', exact: true }).click();
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
             const sizes = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
             expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
             const header = page.locator('.topbar');
             const logo = await header.locator('.app-logo').boundingBox();
-            const themeControl = await header.getByLabel('화면 테마').boundingBox();
-            const help = await header.getByRole('button', { name: '플레이 가이드', exact: true }).boundingBox();
-            for (const box of [themeControl, help]) {
+            const themeControl = await header.getByRole('group', { name: '화면 테마', exact: true }).boundingBox();
+            await expect(header.getByText('브라우저 로컬 플레이')).toHaveCount(0);
+            await expect(header.getByRole('button', { name: '플레이 가이드', exact: true })).toHaveCount(0);
+            for (const box of [themeControl]) {
                 expect(box!.y).toBeLessThan(logo!.y + logo!.height);
                 expect(box!.y + box!.height).toBeGreaterThan(logo!.y);
             }
@@ -79,37 +91,36 @@ for (const width of [360, 640, 768, 900, 901, 1023, 1024, 1280, 1920]) {
             await page.screenshot({ path: `test-results/dialog-${width}-${theme}.png`, animations: 'disabled' });
             await page.keyboard.press('Escape');
             await page.reload();
-            await expect(page.getByLabel('화면 테마')).toHaveValue(theme);
+            await expect(page.getByRole('group', { name: '화면 테마', exact: true }).getByRole('button', { name: theme === 'light' ? '라이트' : '다크', exact: true })).toHaveAttribute('aria-pressed', 'true');
         });
     }
 }
 
 
-test('system theme tracks the OS and explicit choice survives changes and reload', async ({ page }) => {
+test('theme toggle saves the selected theme and keeps dark navigation dark', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.getByLabel('화면 테마')).toBeEnabled();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.emulateMedia({ colorScheme: 'light' });
+    const toggle = page.getByRole('group', { name: '화면 테마', exact: true });
+    await expect(toggle.getByRole('button', { name: '다크', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.sidebar')).toHaveCSS('background-color', 'rgb(14, 16, 20)');
+    await toggle.getByRole('button', { name: '라이트', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.getByLabel('화면 테마').selectOption('dark');
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.reload();
-    await expect(page.getByLabel('화면 테마')).toHaveValue('dark');
+    await expect(toggle.getByRole('button', { name: '라이트', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await toggle.getByRole('button', { name: '다크', exact: true }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('blocked storage falls back to system theme and reports save failure', async ({ page }) => {
+test('blocked storage keeps the theme usable and reports save failure', async ({ page }) => {
     await page.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
     });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.getByLabel('화면 테마')).toBeEnabled();
-    await page.getByLabel('화면 테마').selectOption('light');
-    await expect(page.getByLabel('화면 테마')).toHaveValue('system');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('dialog', { name: '플레이 가이드', exact: true }).getByRole('button', { name: '확인', exact: true }).click();
+    await page.getByRole('group', { name: '화면 테마', exact: true }).getByRole('button', { name: '라이트', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('저장할 수 없습니다');
 });
@@ -122,6 +133,10 @@ for (const [airline, count] of [['에어프레미아', 114], ['파라타항공',
         await page.goto('/');
         await page.getByLabel('시간표 데이터셋').selectOption({ label: `${airline} 주간 운항` });
         await expect(page.getByRole('heading', { level: 1 })).toContainText(airline);
+        if (airline === '파라타항공') {
+            await expect(page.locator('.timeline__aircraft strong')).toHaveText(['HL8709', 'HL8714', 'HL8768', 'HL8741', 'HL8742', 'HL8788']);
+            await expect(page.getByLabel('선택한 운항편 배정 기체').locator('option')).toHaveCount(7);
+        }
         await page.getByText('더 보기', { exact: true }).click();
         await page.getByRole('button', { name: '정답 보기', exact: true }).click();
         await expect(page.getByRole('status')).toContainText(`${count}편 배정 / 연결 검토 0건`, { timeout: 1000 });
@@ -238,6 +253,177 @@ test('legacy scenario links become a clean URL and only the two airlines can be 
     await expect(sourcesDialog).toContainText('파라타항공 국제선 110편');
     await expect(sourcesDialog).not.toContainText('11월 16일');
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: '플레이 가이드', exact: true }).click();
+    await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
     await expect(page.getByRole('dialog')).toContainText('운항 시간표는 2026년 12월 15일 기준으로 맞췄습니다.');
 });
+
+for (const width of [390, 1280]) {
+    test(`assignment conflicts can be reviewed and fixed in the inspector at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/');
+        await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+        if (page.viewportSize()!.width < 1280) await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
+        const picker = page.getByRole(width >= 1280 ? 'complementary' : 'dialog', { name: '운항 카드 선택', exact: true });
+        await page.getByLabel('운항 카드 검색').fill('YP801');
+        await expect(picker.locator('.rotation-picker__selection')).toHaveCount(0);
+        await picker.getByRole('button', { name: 'ICN → HKG 월 09:15 YP801 미배정', exact: true }).click();
+        await page.getByLabel('검색 패널 배정 기체').selectOption('HL8701');
+        await expect(picker.locator('.rotation-picker__body')).toBeVisible();
+        if (width < 1280) await picker.getByRole('button', { name: '닫기', exact: true }).click();
+        await expect(page.getByRole('status')).toContainText('운영 충돌 2건');
+        await expect(page.locator('.issue-list li').first()).toContainText('수정 필요');
+        await page.getByRole('button', { name: 'YP801 상세', exact: true }).click();
+        const inspector = page.locator('.flight-inspector');
+        await expect(inspector).toContainText('이 기체의 운영 충돌 2건');
+        await page.getByLabel('상세창 배정 기체').selectOption('HL8702');
+        await expect(inspector).toBeVisible();
+        await expect(inspector).toContainText('이 기체의 운영 충돌이 없습니다.');
+        await inspector.getByRole('button', { name: '닫기', exact: true }).click();
+        await page.getByRole('button', { name: '되돌리기', exact: true }).click();
+        await page.getByRole('button', { name: 'YP801 상세', exact: true }).click();
+        await expect(page.getByLabel('상세창 배정 기체')).toHaveValue('HL8701');
+        await expect(inspector).toContainText('이 기체의 운영 충돌 2건');
+    });
+}
+
+test('consecutive drops keep the panel and filters available', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto('/');
+    const panel = page.getByRole('complementary', { name: '운항 카드 선택' });
+    const search = panel.getByLabel('운항 카드 검색');
+    await search.fill('YP');
+    const cards = panel.locator('.rotation-picker__list > button');
+    const target = page.locator('.timeline__aircraft').first();
+    await target.scrollIntoViewIfNeeded();
+    const count = await cards.count();
+    expect(count).toBeGreaterThan(1);
+    for (const removed of [1, 2]) {
+        await cards.first().dragTo(target);
+        await expect(cards).toHaveCount(count - removed);
+        await expect(search).toHaveValue('YP');
+        await expect(panel.getByLabel('배정 상태')).toHaveValue('pending');
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: '운항 카드 선택' }).click();
+    await expect(page.getByLabel('운항 카드 검색')).toHaveValue('YP');
+});
+
+test('aircraft and checklist headings stay on one line', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('시간표 데이터셋').selectOption({ label: '파라타항공 주간 운항' });
+    await expect(page.locator('.timeline__aircraft strong').first()).toHaveText('HL8709');
+    for (const width of [360, 768, 900, 1280, 1536, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const sizes = await page.evaluate(() => {
+            const corner = document.querySelector<HTMLElement>('.timeline__corner')!;
+            const aircraft = document.querySelector<HTMLElement>('.timeline__aircraft')!;
+            const headings = document.querySelectorAll<HTMLElement>('.timeline__corner small, #validation-title, #detail-title, #tray-title');
+            return {
+                aligned: corner.offsetWidth === aircraft.offsetWidth,
+                fits: [...headings].every(el => el.scrollWidth <= el.clientWidth && getComputedStyle(el).whiteSpace === 'nowrap'),
+                overflow: document.documentElement.scrollWidth > innerWidth,
+            };
+        });
+        expect(sizes).toEqual({ aligned: true, fits: true, overflow: false });
+    }
+});
+
+test('guide opens once per local calendar day and remains available manually', { tag: '@guide' }, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-16T12:00:00'));
+    await page.goto('/');
+    const guide = page.getByRole('dialog', { name: '플레이 가이드', exact: true });
+    await expect(guide).toBeVisible();
+    await guide.getByRole('button', { name: '확인', exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+    await expect(guide).not.toBeVisible();
+    await page.clock.setFixedTime(new Date('2026-12-17T00:01:00'));
+    await page.reload();
+    await expect(guide).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
+    await expect(guide).toBeVisible();
+});
+
+test('guide suppression expires after 30 days without blocking manual help', { tag: '@guide' }, async ({ page }) => {
+    const start = new Date('2026-12-16T12:00:00').getTime();
+    await page.clock.setFixedTime(new Date(start));
+    await page.goto('/');
+    const guide = page.getByRole('dialog', { name: '플레이 가이드', exact: true });
+    await guide.getByRole('checkbox', { name: '30일 동안 보지 않기', exact: true }).check();
+    await expect(guide).toBeVisible();
+    await guide.getByRole('button', { name: '확인', exact: true }).click();
+    await page.clock.setFixedTime(new Date(start + 29 * 86400000));
+    await page.reload();
+    await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+    await expect(guide).not.toBeVisible();
+    await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
+    await expect(guide).toBeVisible();
+    await guide.getByRole('button', { name: '확인', exact: true }).click();
+    await page.clock.setFixedTime(new Date(start + 30 * 86400000));
+    await page.reload();
+    await expect(guide).toBeVisible();
+});
+
+for (const width of [360, 1280]) {
+    test(`modal header and footer stay visible while the body scrolls at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 640 });
+        await page.goto('/');
+        await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
+        const modal = page.getByRole('dialog', { name: '플레이 가이드', exact: true });
+        const header = modal.locator('.modal__header');
+        const footer = modal.locator('.modal__footer');
+        const body = modal.locator('.modal__body');
+        const headerBefore = await header.boundingBox();
+        const footerBefore = await footer.boundingBox();
+        const introBounds = await modal.locator('.modal__intro').boundingBox();
+        const checkboxBounds = await footer.getByRole('checkbox', { name: '30일 동안 보지 않기' }).boundingBox();
+        const inset = width <= 640 ? 12 : 24;
+        expect(introBounds!.x - headerBefore!.x).toBe(inset);
+        expect(checkboxBounds!.x - footerBefore!.x).toBe(inset);
+        await expect(footer.getByRole('checkbox', { name: '30일 동안 보지 않기' })).toBeInViewport();
+        await expect(footer.getByRole('button', { name: '확인', exact: true })).toBeInViewport();
+        await body.evaluate(element => { element.scrollTop = element.scrollHeight; });
+        expect(await body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+        expect(await header.boundingBox()).toEqual(headerBefore);
+        expect(await footer.boundingBox()).toEqual(footerBefore);
+        const bodyBounds = await body.boundingBox();
+        expect(bodyBounds!.y).toBeGreaterThanOrEqual(headerBefore!.y + headerBefore!.height - 1);
+        expect(bodyBounds!.y + bodyBounds!.height).toBeLessThanOrEqual(footerBefore!.y + 1);
+        await expect(footer.getByRole('checkbox', { name: '30일 동안 보지 않기' })).not.toBeChecked();
+        await footer.getByRole('button', { name: '확인', exact: true }).click();
+    });
+}
+
+for (const width of [360, 1280]) {
+    test(`all modal types share fixed frames and Korean wrapping at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 400 });
+        await page.goto('/');
+        await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+        const modal = page.locator('dialog:modal');
+        async function checkFrame() {
+            await expect(modal).toBeVisible();
+            const header = modal.locator('.modal__header');
+            const footer = modal.locator('.modal__footer');
+            const body = modal.locator('.modal__body');
+            const headerBefore = await header.boundingBox();
+            const footerBefore = await footer.boundingBox();
+            await expect(header).toBeInViewport();
+            await expect(footer).toBeInViewport();
+            await expect(modal).toHaveCSS('word-break', 'keep-all');
+            await expect(body).toHaveCSS('overflow-y', 'auto');
+            await body.evaluate(element => { element.scrollTop = element.scrollHeight; });
+            expect(await header.boundingBox()).toEqual(headerBefore);
+            expect(await footer.boundingBox()).toEqual(footerBefore);
+            expect(await modal.evaluate(element => element.scrollWidth <= element.clientWidth)).toBeTruthy();
+            await page.keyboard.press('Escape');
+        }
+        for (const name of ['게임 도움말', '시나리오와 난이도', '데이터 출처와 검증 범위', '운항 검증', 'YP652 상세']) {
+            await page.getByRole('button', { name, exact: true }).click();
+            await checkFrame();
+        }
+        await page.getByText('더 보기', { exact: true }).click();
+        await page.getByRole('button', { name: '수동 페리 계획', exact: true }).click();
+        await checkFrame();
+    });
+}

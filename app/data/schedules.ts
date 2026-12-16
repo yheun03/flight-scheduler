@@ -25,6 +25,19 @@ export const rules = {
 };
 const premiaRegistrations = ['HL8701', 'HL8702', 'HL8703', 'HL8704', 'HL8517', 'HL8516', 'HL8387', 'HL8388', 'HL8389'];
 
+// Keep the six WE IDs stable for existing saves and CSV files.
+// Source: https://flyteam.jp/airline/parata-air/aircrafts
+export const parataFleet: Partial<Record<string, { label: string; model: string }>> = {
+    WE01: { label: 'HL8709', model: 'A330-200' },
+    WE02: { label: 'HL8714', model: 'A330-200' },
+    WE03: { label: 'HL8768', model: 'A330-200' },
+    WE04: { label: 'HL8741', model: 'A320-200' },
+    WE05: { label: 'HL8742', model: 'A320-200' },
+    WE06: { label: 'HL8788', model: 'A320-200' },
+};
+
+export const aircraftLabel = (id: string) => parataFleet[id]?.label ?? id;
+
 // The fleet size, initial load and limits are game settings, not actual aircraft rotations.
 export function makeWeeklyDataset(schedules: ScheduleRow[], code: string): Dataset {
     const airline = airlineSchedules.find((item) => item.code === code);
@@ -36,8 +49,8 @@ export function makeWeeklyDataset(schedules: ScheduleRow[], code: string): Datas
             initialHours: [8, 5, 7, 6, 9, 4, 8, 5, 7][index] ?? 0,
             initialCycles: [2, 2, 4, 2, 4, 2, 2, 4, 2][index] ?? 0,
         }))
-        : ['ICN', 'ICN', 'ICN', 'ICN', 'ICN', 'ICN', 'GMP', 'CJU'].map((startAirport, index) => ({
-            id: 'WE0' + (index + 1), model: null, startAirport, initialHours: 0, initialCycles: 0,
+        : Object.keys(parataFleet).map((id) => ({
+            id, model: parataFleet[id]!.model, startAirport: 'ICN', initialHours: 0, initialCycles: 0,
         }));
     const scenarioRules = premia ? {
         ...rules, turnaroundMinutes: 60, destinationMinimumMinutes: 60, reserveMinutes: 60,

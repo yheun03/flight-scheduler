@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import answers from '../../app/data/weekly-answers.json';
 import officialDomestic from '../fixtures/parata-official-domestic-20261215.json';
 import officialInternational from '../fixtures/official-international-20261215.json';
-import { datasets, makeWeeklyDataset, makeLegScenario, scheduleSnapshot, sources } from '../../app/data/schedules';
+import { aircraftLabel, parataFleet, datasets, makeWeeklyDataset, makeLegScenario, scheduleSnapshot, sources } from '../../app/data/schedules';
 import { tutorial } from '../fixtures/scenarios';
 import { airlineSchedules } from '../../app/data/airlineSchedules';
-import { getBlocks, makeSave, parseSave, manualFerry, evaluate } from '../../app/utils/game';
+import { getBlocks, makeSave, parseSave, manualFerry, ferryConnections, evaluate } from '../../app/utils/game';
 
 test('all weekly airline snapshots build valid timed blocks and retain pending flights', () => {
     for (const airline of airlineSchedules) {
@@ -99,7 +99,11 @@ test('saved answers match the exact snapshot and clear every required flight wit
         expect(result.total).toBe(answer.flightCount);
         expect(result.score).toBe(answer.score);
         expect(result.cleared).toBe(true);
-        expect(result.loads.reduce((sum, load) => sum + load.ferryCount, 0)).toBe(0);
+        expect(result.loads.reduce((sum, load) => sum + load.ferryCount, 0)).toBe(dataset.airlineCode === 'WE' ? 1 : 0);
+        if (dataset.airlineCode === 'WE') {
+            expect(ferryConnections(dataset, answer.assignments).filter(ferry => ferry.active)
+                .map(ferry => [ferry.from, ferry.to])).toEqual([['GMP', 'CJU']]);
+        }
         const saved = makeSave(dataset, answer.assignments, 'snapshot-answer', false);
         expect(parseSave(JSON.stringify(saved), dataset)).toEqual(saved);
     }
@@ -149,4 +153,26 @@ test('every international departure matches the independent official timetable t
         expect(actual.sort(sort)).toEqual(expected.sort(sort));
     }
     expect(scheduleSnapshot.verificationStatus).toBe('official-published-schedules-verified');
+});
+
+test('Parata contains exactly the six real aircraft and no virtual aircraft', () => {
+    const ids = datasets.find(item => item.airlineCode === 'WE')!.aircraft.map(plane => plane.id);
+    expect(ids).toEqual(Object.keys(parataFleet));
+    expect(ids.map(aircraftLabel)).toEqual(['HL8709', 'HL8714', 'HL8768', 'HL8741', 'HL8742', 'HL8788']);
+    expect(aircraftLabel('HL8701')).toBe('HL8701');
+});
+
+test('old Parata saves return retired virtual-aircraft flights to the unassigned tray', () => {
+    const dataset = datasets.find(item => item.airlineCode === 'WE')!;
+    const rotations = dataset.rotations.slice(0, 3);
+    const oldAssignments = rotations.map((rotation, index) => ({
+        rotationId: rotation.id, aircraftId: ['WE01', 'WE07', 'WE08'][index]!,
+    }));
+    const saved = makeSave(dataset, oldAssignments, 'legacy-parata', false);
+    const restored = parseSave(JSON.stringify(saved), dataset);
+    expect(restored.assignments).toEqual([oldAssignments[0]]);
+    expect(restored.playId).toBe(saved.playId);
+    expect(() => parseSave(JSON.stringify({ ...saved, assignments: [oldAssignments[0], oldAssignments[1], oldAssignments[1]] }), dataset)).toThrow('중복');
+    expect(() => parseSave(JSON.stringify({ ...saved, assignments: [{ rotationId: 'unknown', aircraftId: 'WE07' }] }), dataset)).toThrow('잘못된');
+    expect(() => parseSave(JSON.stringify({ ...saved, assignments: [{ ...oldAssignments[0], aircraftId: 'WE09' }] }), dataset)).toThrow('잘못된');
 });

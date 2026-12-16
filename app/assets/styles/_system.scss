@@ -115,20 +115,20 @@ select {
     font-size: var(--font-size-title-1);
 }
 .sidebar {
-    background: var(--color-bg-inverse);
+    background: var(--color-nav-bg);
 }
 .sidebar__item,
 .sidebar__brand {
-    color: var(--color-text-inverse-muted);
+    color: var(--color-nav-muted);
     border-radius: 0;
 }
 .sidebar__item:hover {
-    background: var(--color-border-inverse);
-    color: var(--color-text-inverse);
+    background: var(--color-nav-active);
+    color: var(--color-nav-text);
 }
 .sidebar__item--active {
-    color: var(--color-text-inverse);
-    background: var(--color-border-inverse);
+    color: var(--color-nav-text);
+    background: var(--color-nav-active);
 }
 .sidebar__item--active::before {
     background: var(--brand-dot-color);
@@ -158,8 +158,26 @@ select {
 .app-theme__label {
     font-weight: 500;
 }
-.app-theme select {
-    max-width: 140px;
+.app-theme__toggle {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-strong);
+}
+.app-theme__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    background: transparent;
+    cursor: pointer;
+    &[aria-pressed='true'] { color: var(--color-text); background: var(--color-surface); }
 }
 .modal {
     width: 560px;
@@ -179,6 +197,82 @@ select {
 .modal__header,
 .modal__footer {
     padding: 16px 0;
+}
+.modal__footer { flex-wrap: wrap; gap: 8px; }
+.modal, .rotation-picker {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+}
+.modal__phrase { white-space: nowrap; }
+.modal--framed {
+    --modal-padding-inline: 24px;
+    padding: 0;
+    overflow: hidden;
+    &[open] { display: flex; flex-direction: column; }
+    .modal__header, .modal__footer {
+        flex-shrink: 0;
+        margin: 0;
+        padding: 16px var(--modal-padding-inline);
+        background: var(--color-surface);
+    }
+    .modal__header { position: static; }
+}
+.modal__body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--modal-padding-inline);
+    .modal__intro, .level-list { padding-inline: 0; }
+    .modal__note, .source-card, .score-formula { margin-inline: 0; }
+    .help-list { padding-inline: 20px 0; }
+    .result-card__heading, .result-hero, .score-breakdown,
+    .result-actions, .result-actions__status { padding-inline: 0; }
+    .result-cost { margin-inline: 0; }
+    .help-list p + p { margin-top: 10px; }
+}
+.flight-inspector.modal--framed {
+    width: min(480px, calc(100vw - 32px));
+    border: 0;
+    .modal__body { padding-block: 16px; }
+    .modal__footer .button { white-space: nowrap; }
+}
+.ferry-planner__form.modal__body { padding-block: 16px; }
+.rotation-picker {
+    --modal-padding-inline: 24px;
+    &__body { min-height: 0; overflow: hidden; }
+    &__body > .modal__header {
+        flex-shrink: 0;
+        padding: 16px var(--modal-padding-inline);
+        margin: 0;
+        background: var(--color-surface);
+    }
+    &__content {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 var(--modal-padding-inline) 16px;
+    }
+    &__hint, &__filters, &__list { padding-inline: 0; }
+    &__list { max-height: none; overflow: visible; }
+    &__selection { padding: 16px var(--modal-padding-inline); }
+}
+.modal__hide-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-right: auto;
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+    input {
+        width: 20px;
+        height: 20px;
+        min-height: 0;
+        margin: 0;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+    }
 }
 .modal__header h2 {
     font-size: var(--font-size-display-6);
@@ -220,8 +314,7 @@ select {
         gap: 16px;
     }
     .topbar__section,
-    .topbar__separator,
-    .topbar__help-label {
+    .topbar__separator {
         display: none;
     }
     .topbar__right {
@@ -246,9 +339,6 @@ select {
     .topbar .app-theme {
         display: block;
     }
-    .topbar .app-theme select {
-        width: 120px;
-    }
 }
 @media (max-width: 640px) {
     .topbar {
@@ -262,6 +352,14 @@ select {
         padding: 16px;
         border-radius: var(--radius-lg);
     }
+    .modal--framed, .rotation-picker { --modal-padding-inline: 12px; }
+    .modal--framed {
+        padding: 0;
+        .modal__header, .modal__footer { padding-block: 12px; }
+    }
+    .rotation-picker__body > .modal__header, .rotation-picker__selection { padding-block: 12px; }
+    .rotation-picker__content { padding-inline: var(--modal-padding-inline); }
+    .flight-inspector.modal--framed { width: auto; }
     .panel-heading {
         padding: 20px;
     }
@@ -314,11 +412,5 @@ select {
 @media (prefers-contrast: more) {
     body {
         color: var(--color-text);
-    }
-}
-
-@media (max-width: 1280px) {
-    .topbar__local {
-        display: none;
     }
 }

@@ -464,11 +464,13 @@ export function parseSave(raw: string, dataset: Dataset): Save {
             ...(typeof item.ferryFrom === 'string' ? { ferryFrom: item.ferryFrom } : {}),
             ...(typeof item.ferryAfter === 'boolean' ? { ferryAfter: item.ferryAfter } : {}),
         };
+        const retiredVirtualAircraft = dataset.airlineCode === 'WE' && ['WE07', 'WE08'].includes(assignment.aircraftId);
         if ((!dataset.rotations.some((rotation) => rotation.id === assignment.rotationId) && !manualFerry(dataset, assignment)) ||
-            !dataset.aircraft.some((aircraft) => aircraft.id === assignment.aircraftId) || seen.has(assignment.rotationId))
+            (!retiredVirtualAircraft && !dataset.aircraft.some((aircraft) => aircraft.id === assignment.aircraftId)) || seen.has(assignment.rotationId))
             throw new Error('저장 데이터에 잘못된 배정이나 중복 배정이 있습니다.');
         seen.add(assignment.rotationId);
-        assignments.push(assignment);
+        // Preserve real-aircraft assignments when loading the former eight-aircraft scenario.
+        if (!retiredVirtualAircraft) assignments.push(assignment);
     }
     return { version: SAVE_VERSION, datasetId: dataset.id, assignments, playId: value.playId, repeat: value.repeat, savedAt: value.savedAt };
 }
