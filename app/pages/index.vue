@@ -68,7 +68,7 @@
                             {{ dataset.airlineName }} 로테이션 시뮬레이터
                         </h1>
                         <p>
-                            에어프레미아와 파라타항공의 주간 운항표로 기체 배정을 연습하는 퍼즐입니다. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
+                            매주 반복되는 운항표로 기체 배정을 연습하는 퍼즐입니다. 다음 주 첫 출발까지 기체 위치와 준비 시간을 검사합니다. 타임라인은 한국 시각(KST), 카드 출발은 현지 시각입니다.
                         </p>
                     </div>
                 </div>
@@ -478,7 +478,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                                     <summary>예정 시각 확인 대기 {{ dataset.pending.length }}편</summary>
                                     <p v-for="f in pendingMatches" :key="f.id" class="rotation-picker__card">
                                         <strong>{{ f.number }} {{ f.from }} → {{ f.to }}</strong>
-                                        <small>{{ f.departureDate }} {{ f.departureLocal || '출발 미확인' }} / {{ f.arrivalLocal || '도착 미확인' }}</small>
+                                        <small>{{ f.weekday }}요일 {{ f.departureLocal || '출발 미확인' }} / {{ f.arrivalLocal || '도착 미확인' }}</small>
                                     </p>
                                 </details>
                                 <button
@@ -979,7 +979,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                             {{ dataset.rules.maxCycles }}사이클 이내. 현지 최소 준비
                             {{ dataset.rules.destinationMinimumMinutes }}분, 도착 후 준비
                             {{ dataset.rules.turnaroundMinutes }}분. 정비는 고정 필수 블록이며 제거할 수 없습니다.
-                            일회성 모드의 인접 경계는 직전 주 준비 완료 월요일 00:00, 시나리오별 주간 종료 경계를 가정한 게임 조건입니다.
+                            주간 운항표는 매주 반복되며, 마지막 도착과 다음 주 첫 출발의 공항 및 준비 시간이 이어져야 합니다. 정답은 수록된 정기편으로 연결하며 페리를 자동 추가하지 않습니다.
                         </p>
                         <p v-for="planeLoad in result.loads" :key="planeLoad.id">
                             {{ planeLoad.id }}: {{ planeLoad.hours.toFixed(2) }}시간 / {{ planeLoad.cycles }}사이클 /
@@ -1030,7 +1030,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                     </p>
                 </template>
                 <template v-if="dialogType === 'help'">
-                    <p class="modal__intro">운항 시간표는 {{ scheduleDateLabel }} 기준으로 맞췄습니다.</p>
+                    <p class="modal__intro">월요일부터 일요일까지 반복되는 정기 운항표입니다. 날짜별 지연과 임시 변경은 적용하지 않습니다.</p>
                     <ol class="help-list">
                         <li>
                             <strong>운항편을 선택하세요.</strong>
@@ -1039,7 +1039,7 @@ v-for="f in ferriesByPlane.get(plane.id)"
                         <li>
                             <strong>기체를 배정하세요.</strong>
                             <p>상세창에서 기체를 선택하거나, 운항편 블록을 기체 행으로 끌어 놓으세요. 예정 시각은 바뀌지 않으며, 편도편마다 기체를 배정합니다.</p>
-                            <p>일요일 이후로 이어지는 구간은 처음 월요일 칸에 표시합니다. 두 구간은 같은 운항편이며, 실제 날짜와 배정은 그대로 유지됩니다.</p>
+                            <p>일요일 이후로 이어지는 구간은 처음 월요일 칸에 표시합니다. 두 구간은 같은 운항편이며, 운항 요일과 배정은 그대로 유지됩니다.</p>
                         </li>
                         <li>
                             <strong>공항과 준비 시간을 확인하세요.</strong>
@@ -1102,10 +1102,6 @@ import {
 } from '~/utils/game';
 
 const appBase = useRuntimeConfig().app.baseURL;
-const scheduleDateLabel = new Intl.DateTimeFormat('ko-KR', {
-    dateStyle: 'long', timeZone: 'Asia/Seoul',
-}).format(Date.parse(`${scheduleSnapshot.checkedAt}T00:00:00+09:00`));
-
 const { datasets, airlineSchedules } = useScenarios();
 const defaultDataset = datasets[0];
 if (!defaultDataset) throw new Error('사용 가능한 시간표가 없습니다.');
@@ -1333,7 +1329,7 @@ const days = computed(() =>
         return {
             index, start,
             label: new Intl.DateTimeFormat('ko-KR', {
-                month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Seoul',
+                weekday: 'long', timeZone: 'Asia/Seoul',
             }).format(start),
         };
     }),
@@ -1342,8 +1338,7 @@ const answerShown = ref(false);
 watch(dataset, () => { answerShown.value = false; });
 const formatDate = (value: number) =>
     new Intl.DateTimeFormat('ko-KR', {
-        month: '2-digit',
-        day: '2-digit',
+        weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23',

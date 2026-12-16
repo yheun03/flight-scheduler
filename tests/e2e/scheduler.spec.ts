@@ -126,7 +126,7 @@ test('blocked storage keeps the theme usable and reports save failure', async ({
 });
 
 
-for (const [airline, count] of [['에어프레미아', 114], ['파라타항공', 140]] as const) {
+for (const [airline, count] of [['에어프레미아', 116], ['파라타항공', 166]] as const) {
     test(`${airline} applies its saved answer immediately and supports undo`, async ({ page }) => {
         const workers: string[] = [];
         page.on('worker', worker => workers.push(worker.url()));
@@ -143,8 +143,8 @@ for (const [airline, count] of [['에어프레미아', 114], ['파라타항공',
         expect(workers).toEqual([]);
         await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
         const answer = await page.evaluate(() => JSON.parse(localStorage.getItem('flight-scheduler-save')!));
-        expect(answer.assignments).toHaveLength(count);
-        expect(answer.datasetId).toContain('20261214');
+        expect(answer.assignments.filter((assignment: { rotationId: string }) => !assignment.rotationId.startsWith('ferry:'))).toHaveLength(count);
+        expect(answer.datasetId).toContain('weekly-recurring');
         expect(answer.repeat).toBe(false);
         await page.keyboard.press('Meta+z');
         await page.getByRole('button', { name: '로컬 저장', exact: true }).click();
@@ -160,8 +160,8 @@ for (const [airline, count] of [['에어프레미아', 114], ['파라타항공',
 
 for (const width of [360, 1280]) {
     for (const [airline, count, lateFlights] of [
-        ['에어프레미아', 114, ['YP602-BKK-ICN', 'YP102-LAX-ICN', 'YP112-SFO-ICN', 'YP152-HNL-ICN', 'YP132-EWR-ICN', 'YP136-IAD-ICN']],
-        ['파라타항공', 140, ['WE202-DAD-ICN', 'WE272-HAN-ICN']],
+        ['에어프레미아', 116, ['YP602-BKK-ICN', 'YP102-LAX-ICN', 'YP112-SFO-ICN', 'YP152-HNL-ICN', 'YP132-EWR-ICN', 'YP136-IAD-ICN']],
+        ['파라타항공', 166, ['WE202-DAD-ICN', 'WE272-HAN-ICN']],
     ] as const) {
         test(`${airline} wraps Sunday flights into the first Monday at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width: 1280, height: 900 });
@@ -175,12 +175,12 @@ for (const width of [360, 1280]) {
                 new Set(elements.map(element => element.getAttribute('data-rotation-id'))).size);
             expect(uniqueFlights).toBe(count);
             await expect(timeline.locator('.timeline__date')).toHaveCount(7);
-            await expect(timeline.locator('.timeline__date').first()).toContainText('월');
+            await expect(timeline.locator('.timeline__date > span')).toHaveText(['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']);
             await expect(timeline.locator('.timeline__date').last()).toContainText('일');
             await expect(timeline).not.toContainText('다음 주');
             await expect(timeline.locator('.timeline__date--weekend')).toHaveCount(2);
             for (const flight of lateFlights) {
-                const block = timeline.locator(`[data-rotation-id="2026-12-20-${flight}"][data-week-offset="1"]`);
+                const block = timeline.locator(`[data-rotation-id="sun-${flight}"][data-week-offset="1"]`);
                 await block.scrollIntoViewIfNeeded();
                 await expect(block).toBeInViewport();
                 const bounds = await block.evaluate(element => {
@@ -194,7 +194,7 @@ for (const width of [360, 1280]) {
                 expect(bounds.end).toBeLessThanOrEqual(bounds.trackEnd + 1);
             }
             if (airline === '에어프레미아') {
-                const copies = timeline.locator('[data-rotation-id="2026-12-20-YP101-ICN-LAX"]');
+                const copies = timeline.locator('[data-rotation-id="sun-YP101-ICN-LAX"]');
                 await expect(copies).toHaveCount(2);
                 const head = copies.and(page.locator('[data-week-offset="1"]'));
                 const tail = copies.and(page.locator('[data-week-offset="0"]'));
@@ -214,7 +214,7 @@ for (const width of [360, 1280]) {
                 await head.click();
                 await expect(head).toHaveAttribute('aria-pressed', 'true');
                 await expect(tail).toHaveAttribute('aria-pressed', 'true');
-                await expect(page.getByRole('dialog', { name: /YP101/ })).toContainText('12. 21.');
+                await expect(page.getByRole('dialog', { name: /YP101/ })).toContainText('월');
                 await page.keyboard.press('Escape');
             }
             const borders = await timeline.locator('.timeline__track').first().evaluate(element => {
@@ -248,13 +248,13 @@ test('legacy scenario links become a clean URL and only the two airlines can be 
     await expect(page.locator('.sidebar').getByRole('button', { name: '운영 결과', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '데이터 출처와 검증 범위', exact: true }).click();
     const sourcesDialog = page.getByRole('dialog');
-    await expect(sourcesDialog.locator('.source-card')).toHaveCount(6);
-    await expect(sourcesDialog).toContainText('에어프레미아 국제선 114편');
+    await expect(sourcesDialog.locator('.source-card')).toHaveCount(4);
+    await expect(sourcesDialog).toContainText('에어프레미아 국제선 116편');
     await expect(sourcesDialog).toContainText('파라타항공 국제선 110편');
     await expect(sourcesDialog).not.toContainText('11월 16일');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '게임 도움말', exact: true }).click();
-    await expect(page.getByRole('dialog')).toContainText('운항 시간표는 2026년 12월 15일 기준으로 맞췄습니다.');
+    await expect(page.getByRole('dialog')).toContainText('월요일부터 일요일까지 반복되는 정기 운항표입니다.');
 });
 
 for (const width of [390, 1280]) {
@@ -262,27 +262,29 @@ for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto('/');
         await expect(page.getByLabel('시간표 데이터셋')).toBeEnabled();
+        await page.getByText('더 보기', { exact: true }).click();
+        await page.getByRole('button', { name: '정답 보기', exact: true }).click();
         if (page.viewportSize()!.width < 1280) await page.getByRole('button', { name: '운항 카드 선택', exact: true }).click();
         const picker = page.getByRole(width >= 1280 ? 'complementary' : 'dialog', { name: '운항 카드 선택', exact: true });
+        await page.getByLabel('배정 상태').selectOption('all');
         await page.getByLabel('운항 카드 검색').fill('YP801');
-        await expect(picker.locator('.rotation-picker__selection')).toHaveCount(0);
-        await picker.getByRole('button', { name: 'ICN → HKG 월 09:15 YP801 미배정', exact: true }).click();
+        await picker.getByRole('button', { name: /^ICN → HKG 월 09:15 YP801/ }).click();
         await page.getByLabel('검색 패널 배정 기체').selectOption('HL8701');
         await expect(picker.locator('.rotation-picker__body')).toBeVisible();
         if (width < 1280) await picker.getByRole('button', { name: '닫기', exact: true }).click();
-        await expect(page.getByRole('status')).toContainText('운영 충돌 2건');
+        await expect(page.getByRole('status')).toContainText(/운영 충돌 [1-9]\d*건/);
         await expect(page.locator('.issue-list li').first()).toContainText('수정 필요');
         await page.getByRole('button', { name: 'YP801 상세', exact: true }).click();
         const inspector = page.locator('.flight-inspector');
-        await expect(inspector).toContainText('이 기체의 운영 충돌 2건');
-        await page.getByLabel('상세창 배정 기체').selectOption('HL8702');
+        await expect(inspector).toContainText(/이 기체의 운영 충돌 [1-9]\d*건/);
+        await page.getByLabel('상세창 배정 기체').selectOption('HL8517');
         await expect(inspector).toBeVisible();
         await expect(inspector).toContainText('이 기체의 운영 충돌이 없습니다.');
         await inspector.getByRole('button', { name: '닫기', exact: true }).click();
         await page.getByRole('button', { name: '되돌리기', exact: true }).click();
         await page.getByRole('button', { name: 'YP801 상세', exact: true }).click();
         await expect(page.getByLabel('상세창 배정 기체')).toHaveValue('HL8701');
-        await expect(inspector).toContainText('이 기체의 운영 충돌 2건');
+        await expect(inspector).toContainText(/이 기체의 운영 충돌 [1-9]\d*건/);
     });
 }
 

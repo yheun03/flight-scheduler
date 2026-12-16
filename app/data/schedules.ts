@@ -6,10 +6,12 @@ import snapshot from './scheduleSnapshot.json' with { type: 'json' };
 export const airports: Record<string, Airport> = networkAirports;
 export const sources = snapshot.sources;
 export const scheduleSnapshot = snapshot;
-const weekStart = Date.parse(`${snapshot.weekStartDate}T00:00:00+09:00`);
-const weekEnd = Date.parse(`${snapshot.weekEndDate}T00:00:00+09:00`);
+// A fixed Monday is only an internal clock anchor, never a service date.
+const clockAnchor = '2000-01-03';
+const weekStart = Date.parse(`${clockAnchor}T00:00:00+09:00`);
+const weekEnd = weekStart + 7 * 86400000;
 const weekdays: WeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const dateAt = (day: number) => new Date(Date.parse(`${snapshot.weekStartDate}T00:00:00Z`) + day * 86400000).toISOString().slice(0, 10);
+const dateAt = (day: number) => new Date(Date.parse(`${clockAnchor}T00:00:00Z`) + day * 86400000).toISOString().slice(0, 10);
 
 export const rules = {
     turnaroundMinutes: 45,
@@ -58,12 +60,12 @@ export function makeWeeklyDataset(schedules: ScheduleRow[], code: string): Datas
         activationCost: 220, maintenanceCost: 300,
     } : { ...rules, turnaroundMinutes: 30, maxHours: 140, maxCycles: 60 };
     const base: Dataset = {
-        id: `${airline.id}-weekly-20261214-${premia ? 'v1' : 'v2'}`,
+        id: `${airline.id}-weekly-recurring-v1`,
         name: `${airline.name} 주간 운항`, kind: 'weekly',
         weekStart, weekEnd, flights: [], rotations: [], pending: [],
         aircraft, rules: scenarioRules, maintenance: [],
         airlineName: airline.name, airlineCode: code,
-        difficulty: '최하 난이도', description: `${snapshot.weekLabel} 현지 출발 정기편`,
+        difficulty: '최하 난이도', description: '요일별 현지 출발 정기편',
         airportLocations: airports,
         boundaries: aircraft.map((plane) => ({
             aircraftId: plane.id,
@@ -85,7 +87,7 @@ export function makeLegScenario(base: Dataset, airline: Airline): Dataset {
             if (!origin?.offset || !destination?.offset) throw new Error(`공항 시간대가 없습니다: ${row.flight_number}`);
             const [arrival = '', suffix = '0'] = row.arrival_time_local.split('+');
             const departureDate = dateAt(day), arrivalDate = dateAt(day + Number(suffix));
-            const id = [departureDate, row.flight_number, row.origin_code, row.destination_code].join('-');
+            const id = [key, row.flight_number, row.origin_code, row.destination_code].join('-');
             if (ids.has(id)) throw new Error(`주간 시간표 중복: ${id}`);
             ids.add(id);
             const flight: Flight = {

@@ -1,12 +1,12 @@
 import { test, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import answers from '../../app/data/weekly-answers.json';
-import officialDomestic from '../fixtures/parata-official-domestic-20261215.json';
+import regularDomestic from '../fixtures/parata-regular-domestic.json';
 import officialInternational from '../fixtures/official-international-20261215.json';
 import { aircraftLabel, parataFleet, datasets, makeWeeklyDataset, makeLegScenario, scheduleSnapshot, sources } from '../../app/data/schedules';
 import { tutorial } from '../fixtures/scenarios';
 import { airlineSchedules } from '../../app/data/airlineSchedules';
-import { getBlocks, makeSave, parseSave, manualFerry, ferryConnections, evaluate } from '../../app/utils/game';
+import { getBlocks, makeSave, parseSave, manualFerry, ferryConnections, evaluate, validate, WEEK } from '../../app/utils/game';
 
 test('all weekly airline snapshots build valid timed blocks and retain pending flights', () => {
     for (const airline of airlineSchedules) {
@@ -50,41 +50,38 @@ test('save parsing rejects untyped and malformed ferry fields', () => {
 });
 
 
-test('the December snapshot has unique local departures and traceable sources for both directions', () => {
-    expect(scheduleSnapshot.checkedAt).toBe('2026-12-15');
+test('weekly timetables use weekday IDs and retain traceable sources', () => {
     for (const [index, dataset] of datasets.entries()) {
-        expect(dataset.weekStart).toBe(Date.parse('2026-12-14T00:00:00+09:00'));
-        expect(dataset.weekEnd).toBe(Date.parse('2026-12-21T00:00:00+09:00'));
-        expect(dataset.flights).toHaveLength([114, 140][index]!);
+        expect(dataset.weekEnd - dataset.weekStart).toBe(WEEK);
+        expect(dataset.id).toMatch(/-weekly-recurring-v1$/);
+        expect(dataset.flights).toHaveLength([116, 166][index]!);
         expect(dataset.pending).toEqual([]);
-        expect(new Set(dataset.flights.map((flight) => flight.id)).size).toBe(dataset.flights.length);
+        expect(new Set(dataset.flights.map(f => f.id)).size).toBe(dataset.flights.length);
         for (const flight of dataset.flights) {
-            expect(flight.departureDate >= '2026-12-14' && flight.departureDate <= '2026-12-20').toBe(true);
+            expect(flight.id).toMatch(/^(mon|tue|wed|thu|fri|sat|sun)-/);
             for (const sourceId of flight.sourceId.split(', ')) {
-                expect(sources.some((source) => source.id === sourceId)).toBe(true);
+                expect(sources.some(source => source.id === sourceId)).toBe(true);
             }
         }
     }
 });
 
-test('date-specific changes and overseas local service dates are reflected without duplicate flights', () => {
+test('recurring timetables omit date-specific overrides and keep overnight durations', () => {
     const premia = datasets[0]!, parata = datasets[1]!;
-    const flight = (number: string, date: string) => parata.flights.find((item) => item.number === number && item.departureDate === date)!;
-    expect(flight('WE512', '2026-12-17').departureLocal).toBe('12:05');
-    expect(flight('WE513', '2026-12-17').departureLocal).toBe('15:25');
-    expect(flight('WE514', '2026-12-17').departureLocal).toBe('18:35');
-    expect(flight('WE206', '2026-12-17').departureLocal).toBe('01:30');
-    expect(flight('WE206', '2026-12-18').departureLocal).toBe('01:10');
-    expect(flight('WE6502', '2026-12-15').departureLocal).toBe('16:55');
-    expect(flight('WE6704', '2026-12-15').departureLocal).toBe('13:05');
-    expect(parata.flights.some((item) => item.number === 'WE503' && item.departureDate === '2026-12-15')).toBe(false);
-    expect(parata.flights.some((item) => item.from === 'PVG' || item.to === 'PVG')).toBe(false);
-    expect(premia.flights.some((item) => item.number === 'YP602' && item.departureDate === '2026-12-14')).toBe(false);
-    expect(premia.flights.filter((item) => item.number === 'YP602' && item.departureDate === '2026-12-15')).toHaveLength(1);
-    const newarkReturn = premia.flights.find((item) => item.number === 'YP132' && item.departureDate === '2026-12-20')!;
-    expect(newarkReturn.arrivalDate).toBe('2026-12-22');
-    const saigonReturn = premia.flights.find((item) => item.number === 'YP652' && item.departureDate === '2026-12-14')!;
-    expect(saigonReturn.scheduledDeparture).toBe('2026-12-14T00:30:00+07:00');
+    const flight = (number: string, weekday: string) => parata.flights.find(f => f.number === number && f.weekday === weekday)!;
+    expect(flight('WE512', '목').departureLocal).toBe('11:45');
+    expect(flight('WE513', '목').departureLocal).toBe('14:45');
+    expect(flight('WE514', '목').departureLocal).toBe('17:35');
+    expect(flight('WE206', '목').departureLocal).toBe('01:10');
+    expect(flight('WE6502', '토').departureLocal).toBe('16:55');
+    expect(flight('WE6704', '목').departureLocal).toBe('13:05');
+    expect(premia.flights.filter(f => f.number === 'YP602' && f.weekday === '월')).toHaveLength(1);
+    const newark = getBlocks(premia).find(b => b.outbound.number === 'YP132' && b.outbound.weekday === '일')!;
+    expect((newark.arrival - newark.start) / 3600000).toBeCloseTo(15 + 40 / 60);
+    const sunday = parata.flights.filter(f => ['WE6704', 'WE6703', 'WE6502'].includes(f.number) && f.weekday === '일');
+    expect(sunday.map(f => [f.number, f.from, f.to])).toEqual([
+        ['WE6704', 'CJU', 'YNY'], ['WE6703', 'YNY', 'CJU'], ['WE6502', 'CJU', 'GMP'],
+    ]);
 });
 
 test('saved answers match the exact snapshot and clear every required flight without conflicts', () => {
@@ -92,52 +89,74 @@ test('saved answers match the exact snapshot and clear every required flight wit
     for (const dataset of datasets) {
         const answer = answers.answers.find((item) => item.datasetId === dataset.id)!;
         expect(answer.fingerprint).toBe(createHash('sha256').update(JSON.stringify(dataset)).digest('hex'));
-        expect(new Set(answer.assignments.map((item) => item.rotationId)).size).toBe(dataset.rotations.length);
+        expect(new Set(answer.assignments.filter(item => !manualFerry(dataset, item)).map((item) => item.rotationId)).size).toBe(dataset.rotations.length);
         const result = evaluate(dataset, answer.assignments);
         expect(result.issues).toEqual([]);
         expect(result.completed).toBe(result.total);
         expect(result.total).toBe(answer.flightCount);
         expect(result.score).toBe(answer.score);
         expect(result.cleared).toBe(true);
-        expect(result.loads.reduce((sum, load) => sum + load.ferryCount, 0)).toBe(dataset.airlineCode === 'WE' ? 1 : 0);
-        if (dataset.airlineCode === 'WE') {
-            expect(ferryConnections(dataset, answer.assignments).filter(ferry => ferry.active)
-                .map(ferry => [ferry.from, ferry.to])).toEqual([['GMP', 'CJU']]);
-        }
+        expect(evaluate(dataset, answer.assignments, true).issues).toEqual([]);
+        expect(ferryConnections(dataset, answer.assignments).filter(f => f.active)).toEqual([]);
         const saved = makeSave(dataset, answer.assignments, 'snapshot-answer', false);
         expect(parseSave(JSON.stringify(saved), dataset)).toEqual(saved);
     }
 });
 
+test('weekly validation rejects an isolated Sunday flight even when repeat is false', () => {
+    const dataset = datasets[1]!;
+    const flight = dataset.flights.find(f => f.number === 'WE6704' && f.weekday === '일')!;
+    const issues = validate(dataset, [{ rotationId: flight.id, aircraftId: 'WE06' }], false);
+    expect(issues.some(issue => issue.code === 'airport' && issue.aircraftId === 'WE06')).toBe(true);
+});
 
-test('all domestic departures and nonoperating dates match the official Parata screenshots', () => {
+test('saved weekly answers connect airports and preparation times across every week boundary', () => {
+    for (const dataset of datasets) {
+        const answer = answers.answers.find(a => a.datasetId === dataset.id)!;
+        const blocks = getBlocks(dataset);
+        const ferries = ferryConnections(dataset, answer.assignments).filter(f => f.active);
+        for (const plane of dataset.aircraft) {
+            const ids = new Set(answer.assignments.filter(a => a.aircraftId === plane.id).map(a => a.rotationId));
+            const events = [
+                ...blocks.filter(b => ids.has(b.id)).map(b => ({ start: b.start, end: b.end, from: b.outbound.from, to: b.inbound.to })),
+                ...ferries.filter(f => f.aircraftId === plane.id),
+            ].sort((a, b) => a.start - b.start);
+            if (!events.length) continue;
+            expect(events.at(-1)!.to).toBe(events[0]!.from);
+            expect(events.at(-1)!.end).toBeLessThanOrEqual(events[0]!.start + WEEK);
+            if (plane.id === 'WE06') expect(blocks.filter(b => ids.has(b.id)).length).toBeGreaterThan(1);
+        }
+    }
+});
+
+
+test('domestic weekday services match the published regular timetable', () => {
     const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-    const expected = officialDomestic.rows.flatMap((row) => weekdays.flatMap((day, index) => row[day] === '1' ? [{
-        number: row.flight_number, date: officialDomestic.dates[index],
+    const expected = regularDomestic.rows.flatMap((row) => weekdays.flatMap((day, index) => row[day] === '1' ? [{
+        number: row.flight_number, date: '월화수목금토일'[index],
         from: row.origin_code, to: row.destination_code,
         departure: row.departure_time_local, arrival: row.arrival_time_local,
     }] : []));
     const domesticAirports = ['GMP', 'CJU', 'YNY'];
     const actual = datasets[1]!.flights.filter((flight) => domesticAirports.includes(flight.from) && domesticAirports.includes(flight.to))
-        .map((flight) => ({ number: flight.number, date: flight.departureDate, from: flight.from, to: flight.to,
+        .map((flight) => ({ number: flight.number, date: flight.weekday, from: flight.from, to: flight.to,
             departure: flight.departureLocal, arrival: flight.arrivalLocal }));
     const sort = (a: { number: string; date?: string }, b: { number: string; date?: string }) =>
         `${a.date}-${a.number}`.localeCompare(`${b.date}-${b.number}`);
-    expect(actual).toHaveLength(30);
+    expect(actual).toHaveLength(56);
     expect(actual.sort(sort)).toEqual(expected.sort(sort));
-    expect(datasets[1]!.id).toBe('parata-weekly-20261214-v2');
+    expect(datasets[1]!.id).toBe('parata-weekly-recurring-v1');
 });
 
 
 test('every international departure matches the independent official timetable transcription', () => {
-    const start = Date.parse(`${officialInternational.weekStartDate}T00:00:00Z`);
+    const start = Date.parse(new Date(datasets[0]!.weekStart + 9 * 3600000).toISOString().slice(0, 10) + 'T00:00:00Z');
     for (const dataset of datasets) {
         const expected = officialInternational.rows.filter(row => row.airline === dataset.airlineCode).flatMap(row =>
             Array.from({ length: 7 }, (_, day) => {
                 const date = new Date(start + day * 86400000).toISOString().slice(0, 10);
-                if (!row.days.includes(String(day + 1)) || row.excludedDates?.includes(date)) return [];
-                const override = row.overrides as Record<string, { departure: string; arrival: string }> | undefined;
-                const times = { ...row, ...override?.[date] };
+                if (!row.days.includes(String(day + 1))) return [];
+                const times = row;
                 const [arrival, offset = '0'] = times.arrival.split('+');
                 return [{ number: row.number, from: row.origin, to: row.destination, departureDate: date,
                     departureLocal: times.departure, arrivalLocal: arrival,
@@ -149,10 +168,10 @@ test('every international departure matches the independent official timetable t
                 ({ number, from, to, departureDate, departureLocal, arrivalLocal, arrivalDate }));
         const sort = (a: { number: string; departureDate: string }, b: { number: string; departureDate: string }) =>
             `${a.departureDate}-${a.number}`.localeCompare(`${b.departureDate}-${b.number}`);
-        expect(expected).toHaveLength(dataset.airlineCode === 'YP' ? 114 : 110);
+        expect(expected).toHaveLength(dataset.airlineCode === 'YP' ? 116 : 110);
         expect(actual.sort(sort)).toEqual(expected.sort(sort));
     }
-    expect(scheduleSnapshot.verificationStatus).toBe('official-published-schedules-verified');
+    expect(scheduleSnapshot.verificationStatus).toBe('recurring-published-schedules');
 });
 
 test('Parata contains exactly the six real aircraft and no virtual aircraft', () => {

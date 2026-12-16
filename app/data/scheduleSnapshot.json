@@ -1,8 +1,6 @@
 {
     "checkedAt": "2026-12-15",
-    "weekStartDate": "2026-12-14",
-    "weekEndDate": "2026-12-21",
-    "weekLabel": "2026.12.14~20",
+    "weekLabel": "월요일~일요일 반복 운항",
     "coverage": "국내선과 국제선 공개 정기편의 양방향 시간표. 부정기편과 전세편은 제외합니다. 공항과 항공사 자료는 변경될 수 있으며 전체 실시간 운항편 수집을 보장하지 않습니다.",
     "sources": [
         {
@@ -10,57 +8,39 @@
             "title": "파라타항공 동계 국제선 확정 공지",
             "sourceUrl": "https://www.hanjinsabre.com/Airlinemain/BoardView/?BID=89310&CDA=&TAB=3",
             "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
+            "appliesTo": "요일별 기본 운항표",
             "status": "공식 동계 국제선 기본표 전수 대조",
             "note": "나리타, 간사이, 삿포로, 다낭, 나트랑, 하노이, 선전의 18개 편명과 주간 국제선 110편을 확인했습니다."
-        },
-        {
-            "id": "parata-december-change",
-            "title": "파라타항공 12월 KIX/CXR 변경 공지",
-            "sourceUrl": "https://www.hanjinsabre.com/Airlinegroup/BoardView/?BID=90008&CDA=WE&TAB=3",
-            "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
-            "status": "공지 대조",
-            "note": "12월 17일 WE512, WE513, WE514와 나트랑 현지 12월 17일 WE206의 변경 시각을 반영했습니다."
-        },
-        {
-            "id": "premia-bkk-change",
-            "title": "에어프레미아 12월 14일 방콕 귀국편 변경",
-            "sourceUrl": "https://www.airpremia.com/a/ko/customer/flight-info-certificate/01a1a90e-5ccb-74a4-aceb-4635ee921315",
-            "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
-            "status": "공지 대조",
-            "note": "방콕 왕복편의 12월 14일 미운항과 15일 변경을 반영했습니다."
         },
         {
             "id": "premia-cargo-december",
             "title": "에어프레미아 공식 12월 시간표 게시물",
             "sourceUrl": "https://cargo.airpremia.com/en/support/notice/137",
             "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
+            "appliesTo": "요일별 기본 운항표",
             "status": "공식 PDF 양방향 전수 대조 완료",
-            "note": "에어프레미아 11개 왕복 노선과 24개 편명의 출국 및 귀국 시간표 114편을 확인했습니다.",
+            "note": "공식 기본표의 운항 요일과 예정 시각을 사용합니다. 날짜별 예외는 반복하지 않습니다.",
             "attachmentSha256": "42570123373b499225b0674c531eb84b1a3ddfc3ed56c414fa1eb417f8882097"
-        },
-        {
-            "id": "parata-official-domestic-20261215",
-            "title": "파라타항공 국내선 양방향 공식 조회 캡처",
-            "sourceUrl": "https://www.parataair.com/ko/booking/flight/schedule",
-            "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
-            "status": "사용자 제공 공식 조회 캡처 전수 대조",
-            "note": "김포와 제주, 양양과 제주의 양방향 국내선 8개 편명, 주간 30편과 미운항 요일을 확인했습니다."
         },
         {
             "id": "parata-official-dad-szx-20261215",
             "title": "파라타항공 다낭 선전 양방향 공식 조회 캡처",
             "sourceUrl": "https://www.parataair.com/ko/booking/flight/schedule",
             "checkedAt": "2026-12-15",
-            "appliesTo": "2026-12-14 ~ 2026-12-20",
+            "appliesTo": "요일별 기본 운항표",
             "status": "공식 조회 캡처 날짜별 전수 대조",
             "note": "다낭 왕복편은 매일 운항합니다. 선전 출발 WE854는 화, 수, 금, 토 03:30~08:05이며 인천 출발 WE853은 월, 화, 목, 금 운항합니다."
+        },
+        {
+            "id": "parata-domestic-regular",
+            "title": "파라타항공 국내선 공개 정기 시간표",
+            "sourceUrl": "https://www.directflights.com/YNY-CJU",
+            "checkedAt": "2026-12-16",
+            "appliesTo": "요일별 기본 운항표",
+            "status": "공개 정기표 교차 대조",
+            "note": "양양과 제주 WE6701~6704 및 김포와 제주 WE6501~6504를 매일 운항하는 기본표로 수록합니다. WE6502는 화요일과 토요일 16:55~18:10이며 나머지는 17:00~18:15입니다. WE6704는 월수금일 12:50~14:10 및 화목토 13:05~14:25입니다. 날짜별 공식 조회에서 보이지 않는 편을 정기 비운항으로 해석하지 않습니다."
         }
     ],
-    "verificationStatus": "official-published-schedules-verified",
-    "verificationNote": "에어프레미아 국제선 114편과 파라타항공 국제선 110편, 국내선 30편의 편명과 운항 요일, 예정 출도착 시각을 확인했습니다. 당일 지연과 결항, 임시편 및 실제 기체별 운항 이력은 포함하지 않습니다."
+    "verificationStatus": "recurring-published-schedules",
+    "verificationNote": "에어프레미아 국제선 116편과 파라타항공 국제선 110편 및 국내선 56편의 요일별 정기 시간표입니다. 날짜별 변경과 조회 누락은 반복 운항표에 적용하지 않습니다. 국내선은 공개 정기 시간표를 대조했으며 날짜별 공식 조회와 다를 수 있습니다."
 }

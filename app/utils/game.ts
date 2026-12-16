@@ -46,7 +46,7 @@ function ferryDuration(dataset: Dataset, from: string | null, to: string) {
     return Math.ceil((30 + km / 750 * 60) / 5) * 5;
 }
 export function manualFerry(dataset: Dataset, assignment: Assignment): Ferry | null {
-    const match = /^ferry:([A-Z]{3}):([A-Z]{3}):(\d{13}):(.+)$/.exec(assignment?.rotationId || '');
+    const match = /^ferry:([A-Z]{3}):([A-Z]{3}):(\d{12,13}):(.+)$/.exec(assignment?.rotationId || '');
     if (!match || match[4] !== assignment.aircraftId || !dataset.pending) return null;
     const [, from, to, timestamp] = match;
     if (!from || !to || !timestamp) return null;
@@ -96,6 +96,7 @@ function planSchedule(dataset: Dataset, attempt = 0): Assignment[] {
         hours: aircraft.initialHours,
         cycles: aircraft.initialCycles,
         count: 0,
+        firstStart: Infinity,
     }));
     const assignments: Assignment[] = [];
     for (const block of blocks) {
@@ -107,6 +108,7 @@ function planSchedule(dataset: Dataset, attempt = 0): Assignment[] {
                 );
                 return (
                     state.end <= block.start &&
+                    (dataset.kind !== 'weekly' || block.end <= state.firstStart + WEEK) &&
                     (!state.airport || state.airport === block.outbound.from) &&
                     state.hours + block.hours <= dataset.rules.maxHours &&
                     state.cycles + block.cycles <= dataset.rules.maxCycles &&
@@ -127,9 +129,10 @@ function planSchedule(dataset: Dataset, attempt = 0): Assignment[] {
             );
         let state = candidates[0];
         let ferryFrom, ferryMinutes = 0;
-        if (!state && block.single) {
+        if (!state && block.single && dataset.kind !== 'weekly') {
             const options = states.map((s) => ({ s, minutes: ferryDuration(dataset, s.airport, block.outbound.from) }))
                 .filter(({ s, minutes }) => s.end + (minutes + block.turnaroundMinutes) * MINUTE <= block.start &&
+                    (dataset.kind !== 'weekly' || block.end <= s.firstStart + WEEK) &&
                     s.hours + block.hours + minutes / 60 <= dataset.rules.maxHours && s.cycles + 2 <= dataset.rules.maxCycles)
                 .sort((a, b) => a.minutes - b.minutes || a.s.hours - b.s.hours);
             if (options.length) {
@@ -147,6 +150,7 @@ function planSchedule(dataset: Dataset, attempt = 0): Assignment[] {
         if (!state) throw new Error(`${block.outbound.number}편을 배정할 수 있는 기체가 없습니다.`);
         assignments.push({ rotationId: block.id, aircraftId: state.aircraft.id, ...(ferryFrom ? { ferryFrom } : {}) });
         state.previous = block.id;
+        state.firstStart = Math.min(state.firstStart, block.start);
         state.end = block.end;
         state.airport = block.inbound.to;
         state.hours += block.hours + (ferryFrom ? ferryMinutes / 60 : 0);
@@ -168,7 +172,7 @@ function distributeEarlyFlights(dataset: Dataset, plan: Assignment[]) {
         if (receiver[0] && receiver[0]!.start < cutoff) continue;
         for (const donor of schedules.values()) {
             if (donor.length < 2 || donor[0]!.start >= cutoff) continue;
-            const last = donor.findIndex((b, index) => (donor[index + 1]?.start ?? Infinity) < cutoff &&
+            const last = donor.findLastIndex((b, index) => (donor[index + 1]?.start ?? Infinity) < cutoff &&
                 (!receiver.length || (b.end <= receiver[0]!.start && b.inbound.to === receiver[0]!.outbound.from)));
             if (last < 0) continue;
             const prefix = donor.slice(0, last + 1);
@@ -187,21 +191,65 @@ function distributeEarlyFlights(dataset: Dataset, plan: Assignment[]) {
     return validate(dataset, balanced).length ? plan : balanced;
 }
 
+function repairWeeklyLoop(dataset: Dataset, plan: Assignment[]): Assignment[] {
+    if (dataset.kind !== 'weekly') return plan;
+    const blocks = getBlocks(dataset);
+    let best = plan;
+    let issues = validate(dataset, best);
+    for (let pass = 0; issues.length && pass < dataset.aircraft.length * 2; pass++) {
+        const aircraftId = issues[0]!.aircraftId;
+        const own = blocks.filter(b => best.some(a => a.rotationId === b.id && a.aircraftId === aircraftId));
+        let improved = false;
+        for (const plane of dataset.aircraft) {
+            if (plane.id === aircraftId) continue;
+            const other = blocks.filter(b => best.some(a => a.rotationId === b.id && a.aircraftId === plane.id));
+            for (let i = 0; i < own.length; i++) {
+                for (let j = 0; j < other.length; j++) {
+                    if (own[i]!.outbound.from !== other[j]!.outbound.from ||
+                        (own[i - 1]?.end ?? -Infinity) > other[j]!.start ||
+                        (other[j - 1]?.end ?? -Infinity) > own[i]!.start) continue;
+                    const ownTail = new Set(own.slice(i).map(b => b.id));
+                    const otherTail = new Set(other.slice(j).map(b => b.id));
+                    const swapped = plan.map(a => ({ ...a,
+                        aircraftId: ownTail.has(a.rotationId) ? plane.id : otherTail.has(a.rotationId) ? aircraftId! : a.aircraftId,
+                    }));
+                    const candidate = swapped;
+                    const errors = validate(dataset, candidate);
+                    if (errors.length >= issues.length) continue;
+                    plan = swapped;
+                    best = candidate;
+                    issues = errors;
+                    improved = true;
+                    break;
+                }
+                if (improved) break;
+            }
+            if (improved) break;
+        }
+        if (!improved) break;
+    }
+    return best;
+}
+
 export function solveSchedule(dataset: Dataset, current: Assignment[] = []): Assignment[] {
     const first = planSchedule(dataset);
     if (!dataset.pending) return first;
-    let best = first;
+    let best = repairWeeklyLoop(dataset, first);
     let result = evaluate(dataset, best);
+    const earlyIds = new Set(getBlocks(dataset).filter(b => b.start < dataset.weekStart + 72 * HOUR).map(b => b.id));
+    const earlyAircraft = (plan: Assignment[]) => new Set(plan.filter(a => earlyIds.has(a.rotationId)).map(a => a.aircraftId)).size;
     function consider(plan: Assignment[]) {
+        plan = repairWeeklyLoop(dataset, plan);
         const candidate = evaluate(dataset, plan);
         if (candidate.completed !== candidate.total) return;
         const ferries = candidate.loads.reduce((sum, load) => sum + load.ferryCount, 0);
         const bestFerries = result.loads.reduce((sum, load) => sum + load.ferryCount, 0);
         if (candidate.issues.length < result.issues.length ||
             (candidate.issues.length === result.issues.length && (Number(candidate.cleared) > Number(result.cleared) ||
-            (candidate.cleared === result.cleared && (ferries < bestFerries ||
+            (candidate.cleared === result.cleared && (earlyAircraft(plan) > earlyAircraft(best) ||
+            (earlyAircraft(plan) === earlyAircraft(best) && (ferries < bestFerries ||
             (ferries === bestFerries && (candidate.score > result.score ||
-            (candidate.score === result.score && candidate.totalCost < result.totalCost)))))))) {
+            (candidate.score === result.score && candidate.totalCost < result.totalCost)))))))))) {
             best = plan;
             result = candidate;
         }
@@ -219,6 +267,7 @@ export function solveSchedule(dataset: Dataset, current: Assignment[] = []): Ass
 }
 
 export function validate(dataset: Dataset, assignments: Assignment[], repeat = false): Issue[] {
+    repeat = dataset.kind === 'weekly' || repeat;
     const blocks = getBlocks(dataset);
     const issues: Issue[] = [];
     const add = (code: string, message: string, aircraftId?: string | null, blockId?: string) => issues.push({ code, message, aircraftId, blockId });

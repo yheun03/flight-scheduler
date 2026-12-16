@@ -1,1038 +1,1148 @@
 {
     "checkedAt": "2026-12-15",
-    "weekStartDate": "2026-12-14",
-    "weekEndDate": "2026-12-21",
+    "weekLabel": "월요일~일요일 반복 운항",
     "answers": [
         {
-            "datasetId": "airpremia-weekly-20261214-v1",
-            "fingerprint": "7b58190d412b9a2a9d1baa4d74d2402492434797b22d5c540fd468bb9b0f6d5d",
-            "score": 91,
-            "flightCount": 114,
+            "datasetId": "airpremia-weekly-recurring-v1",
+            "fingerprint": "4575a87fb8e6078a415c7ab7d5134916f95a070f07c97747a4422ab5be4be119",
+            "score": 92,
+            "flightCount": 116,
             "assignments": [
                 {
-                    "rotationId": "2026-12-14-YP652-SGN-ICN",
-                    "aircraftId": "HL8701"
+                    "rotationId": "mon-YP652-SGN-ICN",
+                    "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-14-YP731-ICN-NRT",
-                    "aircraftId": "HL8701"
+                    "rotationId": "mon-YP731-ICN-NRT",
+                    "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-14-YP801-ICN-HKG",
-                    "aircraftId": "HL8387"
+                    "rotationId": "mon-YP801-ICN-HKG",
+                    "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-14-YP732-NRT-ICN",
-                    "aircraftId": "HL8701"
+                    "rotationId": "mon-YP732-NRT-ICN",
+                    "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-14-YP101-ICN-LAX",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-14-YP802-HKG-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-14-YP651-ICN-SGN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-14-YP111-ICN-SFO",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-14-YP135-ICN-IAD",
+                    "rotationId": "mon-YP101-ICN-LAX",
                     "aircraftId": "HL8516"
                 },
                 {
-                    "rotationId": "2026-12-14-YP131-ICN-EWR",
+                    "rotationId": "mon-YP802-HKG-ICN",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "mon-YP601-ICN-BKK",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "mon-YP651-ICN-SGN",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "mon-YP111-ICN-SFO",
                     "aircraftId": "HL8388"
                 },
                 {
-                    "rotationId": "2026-12-14-YP151-ICN-HNL",
-                    "aircraftId": "HL8517"
-                },
-                {
-                    "rotationId": "2026-12-15-YP652-SGN-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-14-YP102-LAX-ICN",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-14-YP112-SFO-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-15-YP731-ICN-NRT",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-15-YP801-ICN-HKG",
+                    "rotationId": "mon-YP135-ICN-IAD",
                     "aircraftId": "HL8702"
                 },
                 {
-                    "rotationId": "2026-12-14-YP152-HNL-ICN",
+                    "rotationId": "mon-YP131-ICN-EWR",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "mon-YP151-ICN-HNL",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "mon-YP602-BKK-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "tue-YP652-SGN-ICN",
                     "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-15-YP732-NRT-ICN",
-                    "aircraftId": "HL8701"
+                    "rotationId": "mon-YP102-LAX-ICN",
+                    "aircraftId": "HL8516"
                 },
                 {
-                    "rotationId": "2026-12-14-YP132-EWR-ICN",
+                    "rotationId": "mon-YP112-SFO-ICN",
                     "aircraftId": "HL8388"
                 },
                 {
-                    "rotationId": "2026-12-15-YP101-ICN-LAX",
+                    "rotationId": "tue-YP731-ICN-NRT",
                     "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-14-YP136-IAD-ICN",
-                    "aircraftId": "HL8516"
+                    "rotationId": "tue-YP801-ICN-HKG",
+                    "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-15-YP802-HKG-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-15-YP601-ICN-BKK",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-15-YP131-ICN-EWR",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-15-YP602-BKK-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-15-YP102-LAX-ICN",
-                    "aircraftId": "HL8704"
-                },
-                {
-                    "rotationId": "2026-12-16-YP731-ICN-NRT",
+                    "rotationId": "mon-YP152-HNL-ICN",
                     "aircraftId": "HL8389"
                 },
                 {
-                    "rotationId": "2026-12-16-YP801-ICN-HKG",
-                    "aircraftId": "HL8517"
-                },
-                {
-                    "rotationId": "2026-12-16-YP751-ICN-CTS",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP823-ICN-NGB",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-16-YP732-NRT-ICN",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-15-YP132-EWR-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-16-YP101-ICN-LAX",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-16-YP752-CTS-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP824-NGB-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-16-YP802-HKG-ICN",
-                    "aircraftId": "HL8517"
-                },
-                {
-                    "rotationId": "2026-12-16-YP651-ICN-SGN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP111-ICN-SFO",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-16-YP135-ICN-IAD",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-16-YP131-ICN-EWR",
+                    "rotationId": "tue-YP732-NRT-ICN",
                     "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-16-YP103-ICN-LAX",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-16-YP151-ICN-HNL",
-                    "aircraftId": "HL8517"
-                },
-                {
-                    "rotationId": "2026-12-17-YP652-SGN-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP102-LAX-ICN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-16-YP112-SFO-ICN",
+                    "rotationId": "mon-YP132-EWR-ICN",
                     "aircraftId": "HL8387"
                 },
                 {
-                    "rotationId": "2026-12-17-YP731-ICN-NRT",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP152-HNL-ICN",
-                    "aircraftId": "HL8517"
-                },
-                {
-                    "rotationId": "2026-12-17-YP751-ICN-CTS",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-17-YP732-NRT-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-16-YP132-EWR-ICN",
-                    "aircraftId": "HL8704"
-                },
-                {
-                    "rotationId": "2026-12-17-YP101-ICN-LAX",
+                    "rotationId": "tue-YP101-ICN-LAX",
                     "aircraftId": "HL8703"
                 },
                 {
-                    "rotationId": "2026-12-16-YP136-IAD-ICN",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-17-YP752-CTS-ICN",
+                    "rotationId": "mon-YP136-IAD-ICN",
                     "aircraftId": "HL8702"
                 },
                 {
-                    "rotationId": "2026-12-16-YP104-LAX-ICN",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-17-YP601-ICN-BKK",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-17-YP651-ICN-SGN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-17-YP131-ICN-EWR",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-17-YP602-BKK-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-18-YP652-SGN-ICN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-17-YP102-LAX-ICN",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-18-YP731-ICN-NRT",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-18-YP801-ICN-HKG",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-18-YP823-ICN-NGB",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-18-YP732-NRT-ICN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-17-YP132-EWR-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-18-YP101-ICN-LAX",
+                    "rotationId": "tue-YP802-HKG-ICN",
                     "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-18-YP824-NGB-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-18-YP802-HKG-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-18-YP601-ICN-BKK",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-18-YP111-ICN-SFO",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-18-YP135-ICN-IAD",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-18-YP131-ICN-EWR",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-18-YP103-ICN-LAX",
+                    "rotationId": "tue-YP601-ICN-BKK",
                     "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-18-YP151-ICN-HNL",
+                    "rotationId": "tue-YP131-ICN-EWR",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "tue-YP602-BKK-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "tue-YP102-LAX-ICN",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "wed-YP731-ICN-NRT",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "wed-YP801-ICN-HKG",
                     "aircraftId": "HL8387"
                 },
                 {
-                    "rotationId": "2026-12-18-YP602-BKK-ICN",
+                    "rotationId": "wed-YP751-ICN-CTS",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "wed-YP823-ICN-NGB",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "wed-YP732-NRT-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "tue-YP132-EWR-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "wed-YP101-ICN-LAX",
                     "aircraftId": "HL8388"
                 },
                 {
-                    "rotationId": "2026-12-18-YP102-LAX-ICN",
+                    "rotationId": "wed-YP752-CTS-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "wed-YP824-NGB-ICN",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "wed-YP802-HKG-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "wed-YP651-ICN-SGN",
                     "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-18-YP112-SFO-ICN",
+                    "rotationId": "wed-YP111-ICN-SFO",
                     "aircraftId": "HL8701"
                 },
                 {
-                    "rotationId": "2026-12-19-YP731-ICN-NRT",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-18-YP152-HNL-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-19-YP751-ICN-CTS",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-19-YP732-NRT-ICN",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-18-YP132-EWR-ICN",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-19-YP101-ICN-LAX",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-18-YP136-IAD-ICN",
+                    "rotationId": "wed-YP135-ICN-IAD",
                     "aircraftId": "HL8516"
                 },
                 {
-                    "rotationId": "2026-12-19-YP752-CTS-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-18-YP104-LAX-ICN",
+                    "rotationId": "wed-YP131-ICN-EWR",
                     "aircraftId": "HL8704"
                 },
                 {
-                    "rotationId": "2026-12-19-YP651-ICN-SGN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-19-YP111-ICN-SFO",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-19-YP131-ICN-EWR",
+                    "rotationId": "wed-YP103-ICN-LAX",
                     "aircraftId": "HL8387"
                 },
                 {
-                    "rotationId": "2026-12-20-YP652-SGN-ICN",
+                    "rotationId": "wed-YP151-ICN-HNL",
                     "aircraftId": "HL8702"
                 },
                 {
-                    "rotationId": "2026-12-19-YP102-LAX-ICN",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-19-YP112-SFO-ICN",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-20-YP731-ICN-NRT",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-20-YP801-ICN-HKG",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-20-YP751-ICN-CTS",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-20-YP823-ICN-NGB",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-20-YP732-NRT-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-19-YP132-EWR-ICN",
-                    "aircraftId": "HL8387"
-                },
-                {
-                    "rotationId": "2026-12-20-YP101-ICN-LAX",
-                    "aircraftId": "HL8704"
-                },
-                {
-                    "rotationId": "2026-12-20-YP752-CTS-ICN",
-                    "aircraftId": "HL8701"
-                },
-                {
-                    "rotationId": "2026-12-20-YP824-NGB-ICN",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-20-YP802-HKG-ICN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-20-YP601-ICN-BKK",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-20-YP651-ICN-SGN",
-                    "aircraftId": "HL8516"
-                },
-                {
-                    "rotationId": "2026-12-20-YP111-ICN-SFO",
-                    "aircraftId": "HL8388"
-                },
-                {
-                    "rotationId": "2026-12-20-YP135-ICN-IAD",
-                    "aircraftId": "HL8703"
-                },
-                {
-                    "rotationId": "2026-12-20-YP131-ICN-EWR",
+                    "rotationId": "thu-YP652-SGN-ICN",
                     "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-20-YP151-ICN-HNL",
-                    "aircraftId": "HL8389"
-                },
-                {
-                    "rotationId": "2026-12-20-YP602-BKK-ICN",
-                    "aircraftId": "HL8702"
-                },
-                {
-                    "rotationId": "2026-12-20-YP102-LAX-ICN",
-                    "aircraftId": "HL8704"
-                },
-                {
-                    "rotationId": "2026-12-20-YP112-SFO-ICN",
+                    "rotationId": "wed-YP102-LAX-ICN",
                     "aircraftId": "HL8388"
                 },
                 {
-                    "rotationId": "2026-12-20-YP152-HNL-ICN",
+                    "rotationId": "wed-YP112-SFO-ICN",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "thu-YP731-ICN-NRT",
                     "aircraftId": "HL8389"
                 },
                 {
-                    "rotationId": "2026-12-20-YP132-EWR-ICN",
+                    "rotationId": "wed-YP152-HNL-ICN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "thu-YP751-ICN-CTS",
                     "aircraftId": "HL8517"
                 },
                 {
-                    "rotationId": "2026-12-20-YP136-IAD-ICN",
+                    "rotationId": "thu-YP732-NRT-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "wed-YP132-EWR-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "thu-YP101-ICN-LAX",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "wed-YP136-IAD-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "thu-YP752-CTS-ICN",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "wed-YP104-LAX-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "thu-YP601-ICN-BKK",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "thu-YP651-ICN-SGN",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "thu-YP131-ICN-EWR",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "thu-YP602-BKK-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "fri-YP652-SGN-ICN",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "thu-YP102-LAX-ICN",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "fri-YP731-ICN-NRT",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "fri-YP801-ICN-HKG",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "fri-YP823-ICN-NGB",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "fri-YP732-NRT-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "thu-YP132-EWR-ICN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "fri-YP101-ICN-LAX",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "fri-YP824-NGB-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "fri-YP802-HKG-ICN",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "fri-YP601-ICN-BKK",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "fri-YP111-ICN-SFO",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "fri-YP135-ICN-IAD",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "fri-YP131-ICN-EWR",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "fri-YP103-ICN-LAX",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "fri-YP151-ICN-HNL",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "fri-YP602-BKK-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "fri-YP102-LAX-ICN",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "fri-YP112-SFO-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "sat-YP731-ICN-NRT",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "fri-YP152-HNL-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "sat-YP751-ICN-CTS",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "sat-YP732-NRT-ICN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "fri-YP132-EWR-ICN",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "sat-YP101-ICN-LAX",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "fri-YP136-IAD-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "sat-YP752-CTS-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "fri-YP104-LAX-ICN",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "sat-YP651-ICN-SGN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "sat-YP111-ICN-SFO",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "sat-YP131-ICN-EWR",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "sun-YP652-SGN-ICN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "sat-YP102-LAX-ICN",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "sat-YP112-SFO-ICN",
+                    "aircraftId": "HL8388"
+                },
+                {
+                    "rotationId": "sun-YP731-ICN-NRT",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "sun-YP801-ICN-HKG",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "sun-YP751-ICN-CTS",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "sun-YP823-ICN-NGB",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "sun-YP732-NRT-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "sat-YP132-EWR-ICN",
+                    "aircraftId": "HL8704"
+                },
+                {
+                    "rotationId": "sun-YP101-ICN-LAX",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "sun-YP752-CTS-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "sun-YP824-NGB-ICN",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "sun-YP802-HKG-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "sun-YP601-ICN-BKK",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "sun-YP651-ICN-SGN",
+                    "aircraftId": "HL8517"
+                },
+                {
+                    "rotationId": "sun-YP111-ICN-SFO",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "sun-YP135-ICN-IAD",
+                    "aircraftId": "HL8703"
+                },
+                {
+                    "rotationId": "sun-YP131-ICN-EWR",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "sun-YP151-ICN-HNL",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "sun-YP602-BKK-ICN",
+                    "aircraftId": "HL8516"
+                },
+                {
+                    "rotationId": "sun-YP102-LAX-ICN",
+                    "aircraftId": "HL8702"
+                },
+                {
+                    "rotationId": "sun-YP112-SFO-ICN",
+                    "aircraftId": "HL8389"
+                },
+                {
+                    "rotationId": "sun-YP152-HNL-ICN",
+                    "aircraftId": "HL8387"
+                },
+                {
+                    "rotationId": "sun-YP132-EWR-ICN",
+                    "aircraftId": "HL8701"
+                },
+                {
+                    "rotationId": "sun-YP136-IAD-ICN",
                     "aircraftId": "HL8703"
                 }
             ]
         },
         {
-            "datasetId": "parata-weekly-20261214-v2",
-            "fingerprint": "8601b410a790c8b9dca1acde828b2c11bde8e353e0175becbf634073f553fca7",
-            "score": 92,
-            "flightCount": 140,
+            "datasetId": "parata-weekly-recurring-v1",
+            "fingerprint": "3ce0ab93e2ef499ccf98cb56855d6a94b8f269ff6bca124de153293f23e0f9e9",
+            "score": 94,
+            "flightCount": 166,
             "assignments": [
                 {
-                    "rotationId": "2026-12-14-WE206-CXR-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-14-WE6501-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-14-WE6702-CJU-YNY",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-14-WE511-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-14-WE501-ICN-NRT",
+                    "rotationId": "mon-WE206-CXR-ICN",
                     "aircraftId": "WE01"
                 },
                 {
-                    "rotationId": "2026-12-14-WE531-ICN-CTS",
+                    "rotationId": "mon-WE6501-GMP-CJU",
                     "aircraftId": "WE02"
                 },
                 {
-                    "rotationId": "2026-12-14-WE6701-YNY-CJU",
-                    "aircraftId": "WE03"
+                    "rotationId": "mon-WE6702-CJU-YNY",
+                    "aircraftId": "WE02"
                 },
                 {
-                    "rotationId": "2026-12-14-WE503-ICN-NRT",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-14-WE512-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-14-WE6704-CJU-YNY",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-14-WE502-NRT-ICN",
+                    "rotationId": "mon-WE511-ICN-KIX",
                     "aircraftId": "WE01"
                 },
                 {
-                    "rotationId": "2026-12-14-WE532-CTS-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-14-WE513-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-14-WE6703-YNY-CJU",
+                    "rotationId": "mon-WE501-ICN-NRT",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-14-WE504-NRT-ICN",
+                    "rotationId": "mon-WE531-ICN-CTS",
                     "aircraftId": "WE04"
                 },
                 {
-                    "rotationId": "2026-12-14-WE6502-CJU-GMP",
-                    "aircraftId": "WE03"
+                    "rotationId": "mon-WE6701-YNY-CJU",
+                    "aircraftId": "WE02"
                 },
                 {
-                    "rotationId": "2026-12-14-WE514-KIX-ICN",
+                    "rotationId": "mon-WE503-ICN-NRT",
                     "aircraftId": "WE05"
                 },
                 {
-                    "rotationId": "2026-12-14-WE201-ICN-DAD",
+                    "rotationId": "mon-WE512-KIX-ICN",
                     "aircraftId": "WE01"
                 },
                 {
-                    "rotationId": "2026-12-14-WE6503-GMP-CJU",
+                    "rotationId": "mon-WE6704-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "mon-WE502-NRT-ICN",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-14-WE271-ICN-HAN",
+                    "rotationId": "mon-WE532-CTS-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "mon-WE513-ICN-KIX",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "mon-WE6703-YNY-CJU",
                     "aircraftId": "WE02"
                 },
                 {
-                    "rotationId": "2026-12-14-WE6504-CJU-GMP",
+                    "rotationId": "mon-WE504-NRT-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "mon-WE6502-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "mon-WE514-KIX-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "mon-WE201-ICN-DAD",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-14-WE853-ICN-SZX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-14-WE202-DAD-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-14-WE272-HAN-ICN",
+                    "rotationId": "mon-WE6503-GMP-CJU",
                     "aircraftId": "WE02"
                 },
                 {
-                    "rotationId": "2026-12-15-WE854-SZX-ICN",
+                    "rotationId": "mon-WE271-ICN-HAN",
                     "aircraftId": "WE05"
                 },
                 {
-                    "rotationId": "2026-12-15-WE6501-GMP-CJU",
+                    "rotationId": "mon-WE6504-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "mon-WE853-ICN-SZX",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "mon-WE202-DAD-ICN",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-15-WE6702-CJU-YNY",
+                    "rotationId": "mon-WE272-HAN-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "tue-WE854-SZX-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "tue-WE6501-GMP-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "tue-WE6702-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "tue-WE511-ICN-KIX",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "tue-WE501-ICN-NRT",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "tue-WE531-ICN-CTS",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "tue-WE6701-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "tue-WE512-KIX-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "tue-WE6704-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "tue-WE502-NRT-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "tue-WE532-CTS-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "tue-WE513-ICN-KIX",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-15-WE511-ICN-KIX",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-15-WE501-ICN-NRT",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-15-WE531-ICN-CTS",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6701-YNY-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE512-KIX-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6704-CJU-YNY",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE502-NRT-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-15-WE532-CTS-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-15-WE513-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6703-YNY-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6502-CJU-GMP",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE514-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-15-WE201-ICN-DAD",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6503-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE271-ICN-HAN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-15-WE6504-CJU-GMP",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-15-WE853-ICN-SZX",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-15-WE202-DAD-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-15-WE272-HAN-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-16-WE854-SZX-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6501-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6702-CJU-YNY",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE511-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-16-WE501-ICN-NRT",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-16-WE531-ICN-CTS",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6701-YNY-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE503-ICN-NRT",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-16-WE512-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6704-CJU-YNY",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE502-NRT-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-16-WE532-CTS-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-16-WE513-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6703-YNY-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE504-NRT-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6502-CJU-GMP",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE514-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-16-WE201-ICN-DAD",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6503-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE271-ICN-HAN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-16-WE205-ICN-CXR",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-16-WE6504-CJU-GMP",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-16-WE202-DAD-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-16-WE272-HAN-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-17-WE206-CXR-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-17-WE511-ICN-KIX",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-17-WE501-ICN-NRT",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-17-WE531-ICN-CTS",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-17-WE512-KIX-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-17-WE502-NRT-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-17-WE532-CTS-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-17-WE513-ICN-KIX",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-17-WE201-ICN-DAD",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-17-WE514-KIX-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-17-WE271-ICN-HAN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-17-WE205-ICN-CXR",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-17-WE853-ICN-SZX",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-17-WE202-DAD-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-17-WE272-HAN-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE206-CXR-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-18-WE854-SZX-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-18-WE511-ICN-KIX",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE501-ICN-NRT",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-18-WE531-ICN-CTS",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-18-WE503-ICN-NRT",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-18-WE512-KIX-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE502-NRT-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-18-WE532-CTS-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-18-WE513-ICN-KIX",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE504-NRT-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-18-WE514-KIX-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE201-ICN-DAD",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-18-WE271-ICN-HAN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-18-WE853-ICN-SZX",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-18-WE202-DAD-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-18-WE272-HAN-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-19-WE854-SZX-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-19-WE511-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-19-WE501-ICN-NRT",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-19-WE531-ICN-CTS",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-19-WE503-ICN-NRT",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-19-WE512-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-19-WE502-NRT-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-19-WE532-CTS-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-19-WE513-ICN-KIX",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-19-WE504-NRT-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-19-WE514-KIX-ICN",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-19-WE201-ICN-DAD",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-19-WE6503-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-19-WE271-ICN-HAN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-19-WE205-ICN-CXR",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-19-WE6504-CJU-GMP",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-19-WE202-DAD-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-19-WE272-HAN-ICN",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-20-WE206-CXR-ICN",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-20-WE511-ICN-KIX",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-20-WE501-ICN-NRT",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-20-WE531-ICN-CTS",
-                    "aircraftId": "WE04"
-                },
-                {
-                    "rotationId": "2026-12-20-WE503-ICN-NRT",
-                    "aircraftId": "WE01"
-                },
-                {
-                    "rotationId": "2026-12-20-WE512-KIX-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-20-WE6704-CJU-YNY",
+                    "rotationId": "tue-WE6703-YNY-CJU",
                     "aircraftId": "WE06"
                 },
                 {
-                    "rotationId": "2026-12-20-WE502-NRT-ICN",
-                    "aircraftId": "WE05"
+                    "rotationId": "tue-WE6502-CJU-GMP",
+                    "aircraftId": "WE06"
                 },
                 {
-                    "rotationId": "2026-12-20-WE532-CTS-ICN",
-                    "aircraftId": "WE04"
+                    "rotationId": "tue-WE514-KIX-ICN",
+                    "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-20-WE513-ICN-KIX",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-20-WE504-NRT-ICN",
+                    "rotationId": "tue-WE201-ICN-DAD",
                     "aircraftId": "WE01"
                 },
                 {
-                    "rotationId": "2026-12-20-WE6502-CJU-GMP",
-                    "aircraftId": "WE03",
-                    "ferryFrom": "2026-12-19-WE6504-CJU-GMP"
+                    "rotationId": "tue-WE6503-GMP-CJU",
+                    "aircraftId": "WE06"
                 },
                 {
-                    "rotationId": "2026-12-20-WE514-KIX-ICN",
-                    "aircraftId": "WE02"
-                },
-                {
-                    "rotationId": "2026-12-20-WE201-ICN-DAD",
-                    "aircraftId": "WE05"
-                },
-                {
-                    "rotationId": "2026-12-20-WE6503-GMP-CJU",
-                    "aircraftId": "WE03"
-                },
-                {
-                    "rotationId": "2026-12-20-WE271-ICN-HAN",
+                    "rotationId": "tue-WE271-ICN-HAN",
                     "aircraftId": "WE04"
                 },
                 {
-                    "rotationId": "2026-12-20-WE205-ICN-CXR",
-                    "aircraftId": "WE02"
+                    "rotationId": "tue-WE6504-CJU-GMP",
+                    "aircraftId": "WE06"
                 },
                 {
-                    "rotationId": "2026-12-20-WE6504-CJU-GMP",
+                    "rotationId": "tue-WE853-ICN-SZX",
                     "aircraftId": "WE03"
                 },
                 {
-                    "rotationId": "2026-12-20-WE202-DAD-ICN",
+                    "rotationId": "tue-WE202-DAD-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "tue-WE272-HAN-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "wed-WE854-SZX-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "wed-WE6501-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE6702-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE511-ICN-KIX",
                     "aircraftId": "WE05"
                 },
                 {
-                    "rotationId": "2026-12-20-WE272-HAN-ICN",
+                    "rotationId": "wed-WE501-ICN-NRT",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "wed-WE531-ICN-CTS",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "wed-WE6701-YNY-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE503-ICN-NRT",
                     "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "wed-WE512-KIX-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "wed-WE6704-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE502-NRT-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "wed-WE532-CTS-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "wed-WE513-ICN-KIX",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "wed-WE6703-YNY-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE504-NRT-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "wed-WE6502-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE514-KIX-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "wed-WE201-ICN-DAD",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "wed-WE6503-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE271-ICN-HAN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "wed-WE205-ICN-CXR",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "wed-WE6504-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "wed-WE202-DAD-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "wed-WE272-HAN-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "thu-WE206-CXR-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "thu-WE6501-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE6702-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE511-ICN-KIX",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "thu-WE501-ICN-NRT",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "thu-WE531-ICN-CTS",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "thu-WE6701-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "thu-WE512-KIX-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "thu-WE6704-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "thu-WE502-NRT-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "thu-WE532-CTS-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "thu-WE513-ICN-KIX",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "thu-WE6703-YNY-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE6502-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE514-KIX-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "thu-WE201-ICN-DAD",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "thu-WE6503-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE271-ICN-HAN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "thu-WE205-ICN-CXR",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "thu-WE6504-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "thu-WE853-ICN-SZX",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "thu-WE202-DAD-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "thu-WE272-HAN-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "fri-WE206-CXR-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "fri-WE854-SZX-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "fri-WE6501-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "fri-WE6702-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "fri-WE511-ICN-KIX",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "fri-WE501-ICN-NRT",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "fri-WE531-ICN-CTS",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "fri-WE6701-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE503-ICN-NRT",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "fri-WE512-KIX-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "fri-WE6704-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE502-NRT-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "fri-WE532-CTS-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "fri-WE513-ICN-KIX",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "fri-WE6703-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE504-NRT-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "fri-WE6502-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE514-KIX-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "fri-WE201-ICN-DAD",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "fri-WE6503-GMP-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE271-ICN-HAN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "fri-WE6504-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "fri-WE853-ICN-SZX",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "fri-WE202-DAD-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "fri-WE272-HAN-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sat-WE854-SZX-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sat-WE6501-GMP-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sat-WE6702-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sat-WE511-ICN-KIX",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sat-WE501-ICN-NRT",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sat-WE531-ICN-CTS",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sat-WE6701-YNY-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE503-ICN-NRT",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sat-WE512-KIX-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sat-WE6704-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE502-NRT-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sat-WE532-CTS-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sat-WE513-ICN-KIX",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sat-WE6703-YNY-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE504-NRT-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sat-WE6502-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE514-KIX-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sat-WE201-ICN-DAD",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sat-WE6503-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE271-ICN-HAN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sat-WE205-ICN-CXR",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sat-WE6504-CJU-GMP",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sat-WE202-DAD-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sat-WE272-HAN-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sun-WE206-CXR-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sun-WE6501-GMP-CJU",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sun-WE6702-CJU-YNY",
+                    "aircraftId": "WE06"
+                },
+                {
+                    "rotationId": "sun-WE511-ICN-KIX",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sun-WE501-ICN-NRT",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sun-WE531-ICN-CTS",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sun-WE6701-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE503-ICN-NRT",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sun-WE512-KIX-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sun-WE6704-CJU-YNY",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE502-NRT-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sun-WE532-CTS-ICN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sun-WE513-ICN-KIX",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sun-WE6703-YNY-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE504-NRT-ICN",
+                    "aircraftId": "WE04"
+                },
+                {
+                    "rotationId": "sun-WE6502-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE514-KIX-ICN",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sun-WE201-ICN-DAD",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sun-WE6503-GMP-CJU",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE271-ICN-HAN",
+                    "aircraftId": "WE03"
+                },
+                {
+                    "rotationId": "sun-WE205-ICN-CXR",
+                    "aircraftId": "WE01"
+                },
+                {
+                    "rotationId": "sun-WE6504-CJU-GMP",
+                    "aircraftId": "WE02"
+                },
+                {
+                    "rotationId": "sun-WE202-DAD-ICN",
+                    "aircraftId": "WE05"
+                },
+                {
+                    "rotationId": "sun-WE272-HAN-ICN",
+                    "aircraftId": "WE03"
                 }
             ]
         }

@@ -37,7 +37,7 @@
         "vitest": "^5.1.2",
         "vue-tsc": "^3.4.1"
     },
-    "description": "2026년 12월 14~20일 시간표 스냅샷으로 기체 배정, 페리 연결과 운영 점수를 연습하는 Vue 3 항공사 운영 퍼즐",
+    "description": "요일별 정기 시간표로 기체 배정과 주간 반복 운항 연결을 연습하는 Vue 3 항공사 운영 퍼즐",
     "homepage": "https://yheun03.github.io/flight-scheduler/",
     "repository": {
         "type": "git",

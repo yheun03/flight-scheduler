@@ -11,7 +11,7 @@ try {
         const assignments = solveSchedule(dataset);
         const result = evaluate(dataset, assignments);
         console.log(dataset.airlineName, result.completed, '/', result.total, result.score, '점', result.issues);
-        if (!result.cleared || result.completed !== result.total || result.issues.length) {
+        if (!result.cleared || result.completed !== result.total || result.issues.length || result.loads.some(load => load.ferryCount)) {
             throw new Error(`정답 배정 검증 실패: ${dataset.id}`);
         }
         answers.push({
@@ -21,8 +21,7 @@ try {
         });
     }
     await writeFile('app/data/weekly-answers.json', JSON.stringify({
-        checkedAt: scheduleSnapshot.checkedAt, weekStartDate: scheduleSnapshot.weekStartDate,
-        weekEndDate: scheduleSnapshot.weekEndDate, answers,
+        checkedAt: scheduleSnapshot.checkedAt, weekLabel: scheduleSnapshot.weekLabel, answers,
     }, null, 4) + '\n');
 } finally {
     await server.close();
